@@ -20,3 +20,12 @@ theorem x : True := by -- Change the name here for it to fail
 
 #print x
 #print axioms x
+
+theorem y : 1 + 1 = 2 := by
+  slop
+
+theorem z : ∀ n : Nat, 0 + n = n := by
+  slop
+
+#print y
+#print z
