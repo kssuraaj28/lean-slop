@@ -8,3 +8,6 @@ lean -o test_sol.olean test_sol.lean
 # initSearchPath behavior
 # When you do lake + env, you don't need to pass in this option
 LEAN_PATH=. elan run stable leanexport test_sol -- x > test_sol.export # modules -- constants
+
+# Check the user's file, where `slop` reads the exported proof.
+lean test.lean
