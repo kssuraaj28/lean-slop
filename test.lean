@@ -5,7 +5,7 @@ open Lean Elab Tactic
 #check `whatever
 
 open Nat in 
-#check ``succ -- Sugar for existing constant names
+#check ``succ -- Sugar for existing constant names. Can be implemented in userspace
 
 open Nat in 
 #check `succ
