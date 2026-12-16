@@ -26,6 +26,12 @@
 - lean has a global list of names. import a import b where a and b both define the same 
 name fails. and apparently this is impossible to fix.
 - When you do open, you have an alias, and clashing is milder for these short names. Use `` to get the real name
+- `lean --run` will run lean things with main by interpretation. 
+To compile and run, use `lean -c` and `leanc`
+- There's also `olean` files, which only exist for importing. It's like a rocq .vo file. The `importModules` library is useful for inspection
+- When compiling a file to an olean, does it 'run'? In C, when I compile something into a .o, it doesn't 'run'. It depends apparently. You can have code that runs during compile time, but not import time, and vice versa. Editors are always compiling
+- `--run` is another thing.
+- I'm just going to call `lean`ing  your file (instead of compile / run). And I don't care about the c target.
 
 # Tricks
 #eval IO.currentDir

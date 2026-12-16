@@ -16,9 +16,9 @@ lake -d .. env lean -o test.olean test.lean > /dev/null
 # Compile the solution.
 LEAN_PATH=. lake -d .. env lean -o test_sol.olean test_sol.lean
 
-# Export its proofs: leanexport <modules> -- <constants>
-# --ignore-missing: some names may not have a proof yet. TODO: is this what we want?
-LEAN_PATH=. lake -d .. env elan run stable leanexport --ignore-missing test_sol -- $(cat .slop.all_names) > test_sol.export
+# Export its proofs: slop_exporter <module> <file with names>
+# --run: run the file's `main` by interpreting it, without building an executable. 
+LEAN_PATH=. lake -d .. env lean --run slop_exporter.lean test_sol .slop.all_names > test_sol.export
 
 # 2nd run: `slop` reads the proofs.
 # Not `lake build`: it wouldn't notice that the export changed.
