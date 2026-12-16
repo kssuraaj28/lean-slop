@@ -13,7 +13,8 @@ def missingFile := ".slop.missing"
 TODO: `addImportedFn` might be another way to do this. -/
 initialize initialized : Std.Mutex Bool ← Std.Mutex.new false
 
-/-- Adds `solName` to `file` in `folder`. -/
+/-- Adds `solName` to `file` in `folder`.
+TODO: should we write the statement as well? -/
 def record (folder : System.FilePath) (file : String) (solName : Name) : IO Unit :=
   initialized.atomically do
     unless ← get do
