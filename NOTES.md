@@ -23,6 +23,9 @@
 # Other
 - Lean is multithreaded wow. We use locks to write to requirements file
 - If there's an error in a file, lean changes it to sorry and continues
+- lean has a global list of names. import a import b where a and b both define the same 
+name fails. and apparently this is impossible to fix.
+- When you do open, you have an alias, and clashing is milder for these short names. Use `` to get the real name
 
 # Tricks
 #eval IO.currentDir
