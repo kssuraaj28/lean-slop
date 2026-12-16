@@ -10,7 +10,9 @@ lean -o test_sol.olean test_sol.lean
 LEAN_PATH=. elan run stable leanexport test_sol -- x y z "add_comm'" > test_sol.export # modules -- constants
 
 # Compile the tactic, so that test.lean can import it.
-lean -o slop.olean slop.lean
+# `-d ..` tells Lake that the project (the lakefile) is one folder up. We stay in test/.
+lake -d .. build slop
 
 # Check the user's file, where `slop` reads the exported proof.
-LEAN_PATH=. lean test.lean
+# Not `lake build test`: Lake would skip it if only the export changed.
+lake -d .. env lean test.lean
