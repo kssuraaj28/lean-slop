@@ -18,7 +18,9 @@ partial def findHelpers (exported : LeanExport.ExportedEnv) (e : Expr) (found : 
 elab "slop" : tactic => do
   let some name ← Term.getDeclName? | throwError "slop: not inside a declaration"
   -- Read the export file back into Lean declarations.
-  let handle ← IO.FS.Handle.mk "test_sol.export" .read
+  -- Look next to the file that uses `slop`, wherever Lean is run from.
+  let folder := (System.FilePath.mk (← getFileName)).parent.getD "."
+  let handle ← IO.FS.Handle.mk (folder / "test_sol.export") .read
   let exported ← LeanExport.parseStream (.ofHandle handle)
   let some (.thmInfo sol) := exported.constMap[name]?
     | throwError "slop: no theorem {name} in test_sol.export"

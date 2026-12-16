@@ -13,3 +13,6 @@
 # Elab.inserver
 - Are you running in language server or in compiler TODO
 - Also, the re-run behavior in editor TODO
+
+# Tricks
+#eval IO.currentDir
