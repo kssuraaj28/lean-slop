@@ -14,19 +14,23 @@ partial def findHelpers (exported : LeanExport.ExportedEnv) (e : Expr) (found : 
     found ← findHelpers exported helper.value found
   return found
 
-/-- Closes the goal with the proof of the same-named theorem in `test_sol.export`. -/
+/-- Closes the goal with its proof from `test_sol.export`. In a theorem `x`, the proof is the theorem
+named `x.slop_<hash of the goal>`. -/
 elab "slop" : tactic => do
   let some name ← Term.getDeclName? | throwError "slop: not inside a declaration"
+  let goal ← getMainTarget
+  let hash := String.ofList (Nat.toDigits 16 goal.hash.toNat)
+  let solName := name.str s!"slop_{hash}"
   -- Read the export file back into Lean declarations.
   -- Look next to the file that uses `slop`, wherever Lean is run from.
   let folder := (System.FilePath.mk (← getFileName)).parent.getD "."
   let handle ← IO.FS.Handle.mk (folder / "test_sol.export") .read
   let exported ← LeanExport.parseStream (.ofHandle handle)
-  let some (.thmInfo sol) := exported.constMap[name]?
-    | throwError "slop: no theorem {name} in test_sol.export"
+  let some (.thmInfo sol) := exported.constMap[solName]?
+    | throwError "slop: no theorem {solName} in test_sol.export"
   -- The solution must prove exactly our goal.
-  unless ← isDefEq sol.type (← getMainTarget) do
-    throwError "slop: {name} in test_sol.export proves{indentExpr sol.type}"
+  unless ← isDefEq sol.type goal do
+    throwError "slop: {solName} in test_sol.export proves{indentExpr sol.type}"
   let helpers ← findHelpers exported sol.value
   -- `helper` becomes `x._slop.helper`: we may only add names that start with `x`, and the
   -- underscore makes Lean treat the name as internal.

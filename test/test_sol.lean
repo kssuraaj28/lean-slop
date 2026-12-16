@@ -1,10 +1,10 @@
-theorem x : True := by
+theorem x.slop_c2f4bb9a : True := by
   trivial
 
-theorem y : 1 + 1 = 2 := by
+theorem y.slop_54cb9ba8 : 1 + 1 = 2 := by
   rfl
 
-theorem z : ∀ n : Nat, 0 + n = n := by
+theorem z.slop_f06e359 : ∀ n : Nat, 0 + n = n := by
   intro n
   induction n with
   | zero => rfl
@@ -22,7 +22,7 @@ theorem succ_add' : ∀ m n : Nat, (m + 1) + n = (m + n) + 1 := by
   | zero => rfl
   | succ n ih => exact congrArg Nat.succ ih
 
-theorem add_comm' : ∀ m n : Nat, m + n = n + m := by
+theorem add_comm'.slop_ccdd8be4 : ∀ m n : Nat, m + n = n + m := by
   intro m n
   induction m with
   | zero => exact zero_add' n
