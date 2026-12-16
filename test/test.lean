@@ -21,6 +21,32 @@ theorem add_comm' : ∀ m n : Nat, m + n = n + m := by
 #print add_comm'
 #print axioms add_comm'
 
+theorem args (n : Nat) (h : n > 0) : n ≠ 0 := by
+  slop
+
+theorem implicit.{u} {α : Type u} (l : List α) : l ++ [] = l := by
+  slop
+
+theorem after_intro : ∀ p q : Prop, p ∧ q → q ∧ p := by
+  intro p q h
+  slop
+
+theorem in_induction (n : Nat) : 0 + n = n := by
+  induction n with
+  | zero => rfl
+  | succ k ih => slop
+
+-- Both use the helper `zero_add'`
+theorem two_slops (n : Nat) : 0 + n = n ∧ 0 + (0 + n) = n := by
+  constructor
+  · slop
+  · slop
+
+theorem with_let (n : Nat) : 0 < n + 1 := by
+  let m := n + 1
+  show 0 < m
+  slop
+
 -- Not in test_sol.lean
 theorem w : 2 + 2 = 4 := by
   slop

@@ -27,3 +27,31 @@ theorem add_comm'.slop_ccdd8be4 : ∀ m n : Nat, m + n = n + m := by
   induction m with
   | zero => exact zero_add' n
   | succ m ih => exact (succ_add' m n).trans (congrArg Nat.succ ih)
+
+theorem args.slop_72fcb246 : ∀ n : Nat, n > 0 → n ≠ 0 := by
+  intro n h e
+  rw [e] at h
+  exact Nat.lt_irrefl 0 h
+
+theorem implicit.slop_a998760a.{u} : ∀ {α : Type u} (l : List α), l ++ [] = l := by
+  intro α l
+  exact List.append_nil l
+
+theorem after_intro.slop_2666aee9 : ∀ p q : Prop, p ∧ q → q ∧ p := by
+  intro p q h
+  exact And.intro h.2 h.1
+
+theorem in_induction.slop_3c36ff7d : ∀ k : Nat, 0 + k = k → 0 + (k + 1) = k + 1 := by
+  intro k ih
+  exact congrArg Nat.succ ih
+
+theorem two_slops.slop_f06e359 : ∀ n : Nat, 0 + n = n := by
+  exact zero_add'
+
+theorem two_slops.slop_fe2b0690 : ∀ n : Nat, 0 + (0 + n) = n := by
+  intro n
+  exact (zero_add' (0 + n)).trans (zero_add' n)
+
+theorem with_let.slop_ad0890ec : ∀ n : Nat, let m := n + 1; 0 < m := by
+  intro n m
+  exact Nat.succ_pos n

@@ -37,13 +37,14 @@ partial def findHelpers (exported : LeanExport.ExportedEnv) (e : Expr) (found : 
     found ← findHelpers exported helper.value found
   return found
 
-/-- Closes the goal with `solName` from the export. -/
-def useSolution (folder : System.FilePath) (name solName : Name) (goal : Expr) : TacticM Unit := do
+/-- Proves `statement` with `solName` from the export, then closes the goal by applying it to `args`. -/
+def useSolution (folder : System.FilePath) (name solName : Name) (statement : Expr)
+    (args : Array Expr) : TacticM Unit := do
   let handle ← IO.FS.Handle.mk (folder / "test_sol.export") .read
   let exported ← LeanExport.parseStream (.ofHandle handle)
   let some (.thmInfo sol) := exported.constMap[solName]?
     | throwError "slop: no theorem {solName} in test_sol.export"
-  unless ← isDefEq sol.type goal do
+  unless ← isDefEq sol.type statement do
     throwError "slop: {solName} in test_sol.export proves{indentExpr sol.type}"
   let helpers ← findHelpers exported sol.value
   -- New names must start with `name`. The underscore makes them internal.
@@ -53,7 +54,8 @@ def useSolution (folder : System.FilePath) (name solName : Name) (goal : Expr) :
     | _ => none
   -- `constOrder` has dependencies first.
   for c in exported.constOrder do
-    if helpers.contains c then
+    -- Another `slop` in this theorem may have added it already.
+    if helpers.contains c && !(← getEnv).contains (newName c) then
       let some (.thmInfo h) := exported.constMap[c]? | unreachable!
       -- Async off: wait for the kernel.
       withOptions (Elab.async.set · false) do
@@ -62,18 +64,20 @@ def useSolution (folder : System.FilePath) (name solName : Name) (goal : Expr) :
           type := rename h.type, value := rename h.value }
   let proof := rename sol.value
   let proofType ← ofExceptKernelException <| Kernel.check (← getEnv) {} proof
-  unless ← isDefEq proofType goal do
+  unless ← isDefEq proofType statement do
     throwError "slop: the proof of {solName} is wrong, it proves{indentExpr proofType}"
-  closeMainGoal `slop proof
+  closeMainGoal `slop (mkAppN proof args)
 
 /-- Proves `x` with `x.slop_<hash of statement>` from the export. -/
 elab "slop" : tactic => do
   let some name ← Term.getDeclName? | throwError "slop: not inside a declaration"
   let goal ← getMainTarget
   -- The goal, with its context in front: `∀ context, goal`.
+  let context := (← getMainDecl).lctx.decls.toArray.filterMap id |>.filter (!·.isImplementationDetail)
   let statement ← withMainContext do
-    let context := (← getLCtx).decls.toArray.filterMap id |>.filter (!·.isImplementationDetail)
     instantiateMVars (← mkForallFVars (context.map (·.toExpr)) goal)
+  -- A `let` variable has a value already, so it isn't an argument.
+  let args := context.filter (!·.isLet) |>.map (·.toExpr)
   let hash := String.ofList (Nat.toDigits 16 statement.hash.toNat)
   let solName := name.str s!"slop_{hash}"
   -- The folder of the file using `slop`.
@@ -82,7 +86,7 @@ elab "slop" : tactic => do
   let recording := !Elab.inServer.get (← getOptions)
   if recording then record folder allFile solName
   try
-    useSolution folder name solName goal
+    useSolution folder name solName statement args
   catch e =>
     if recording then record folder missingFile solName
     -- Warn and act like `sorry`.
