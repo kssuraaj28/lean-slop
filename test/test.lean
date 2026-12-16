@@ -47,6 +47,16 @@ theorem with_let (n : Nat) : 0 < n + 1 := by
   show 0 < m
   slop
 
+-- Solutions that need `def`s
+theorem pattern : ∀ p q : Prop, p ∧ q → q ∧ p := by
+  slop
+
+theorem cases_on : ∀ p q : Prop, p ∨ q → q ∨ p := by
+  slop
+
+theorem own_def : ∀ n : Nat, n + n = 2 * n := by
+  slop
+
 -- Not in test_sol.lean
 theorem w : 2 + 2 = 4 := by
   slop

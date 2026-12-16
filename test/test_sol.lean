@@ -55,3 +55,23 @@ theorem two_slops.slop_fe2b0690 : ∀ n : Nat, 0 + (0 + n) = n := by
 theorem with_let.slop_ad0890ec : ∀ n : Nat, let m := n + 1; 0 < m := by
   intro n m
   exact Nat.succ_pos n
+
+theorem pattern.slop_2666aee9 : ∀ p q : Prop, p ∧ q → q ∧ p := by
+  intro p q ⟨hp, hq⟩
+  exact ⟨hq, hp⟩
+
+theorem cases_on.slop_df9e1f5 : ∀ p q : Prop, p ∨ q → q ∨ p := by
+  intro p q h
+  match h with
+  | .inl hp => exact .inr hp
+  | .inr hq => exact .inl hq
+
+def double (n : Nat) : Nat := n + n
+
+theorem double_eq : ∀ n : Nat, double n = 2 * n := by
+  intro n
+  unfold double
+  omega
+
+theorem own_def.slop_9120b048 : ∀ n : Nat, n + n = 2 * n := by
+  exact double_eq

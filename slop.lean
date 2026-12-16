@@ -25,16 +25,18 @@ def record (folder : System.FilePath) (file : String) (solName : Name) : IO Unit
     let handle ← IO.FS.Handle.mk (folder / file) .append
     handle.putStrLn solName.toString
 
-/-- Helper theorems that `e` needs and we don't have. -/
+/-- Helper theorems and `def`s that `e` needs and we don't have. -/
 partial def findHelpers (exported : LeanExport.ExportedEnv) (e : Expr) (found : NameSet := {}) :
     TacticM NameSet := do
   let mut found := found
   for c in e.getUsedConstants do
     if (← getEnv).contains c || found.contains c then continue
-    let some (.thmInfo helper) := exported.constMap[c]?
-      | throwError "slop: helper {c} is not a theorem"
+    let some helper := exported.constMap[c]?
+      | throwError "slop: helper {c} is not in the export"
+    unless helper matches .thmInfo _ | .defnInfo _ do
+      throwError "slop: helper {c} is not a theorem or def"
     found ← findHelpers exported helper.type (found.insert c)
-    found ← findHelpers exported helper.value found
+    found ← findHelpers exported (helper.value! (allowOpaque := true)) found
   return found
 
 /-- Proves `statement` with `solName` from the export, then closes the goal by applying it to `args`. -/
@@ -56,12 +58,14 @@ def useSolution (folder : System.FilePath) (name solName : Name) (statement : Ex
   for c in exported.constOrder do
     -- Another `slop` in this theorem may have added it already.
     if helpers.contains c && !(← getEnv).contains (newName c) then
-      let some (.thmInfo h) := exported.constMap[c]? | unreachable!
+      let h := exported.constMap[c]!
+      let decl := { h.toConstantVal with name := newName c, type := rename h.type }
+      let value := rename (h.value! (allowOpaque := true))
       -- Async off: wait for the kernel.
       withOptions (Elab.async.set · false) do
-        addDecl <| .thmDecl {
-          name := newName c, levelParams := h.levelParams
-          type := rename h.type, value := rename h.value }
+        addDecl <| match h with
+          | .defnInfo d => .defnDecl { decl with value, hints := d.hints, safety := .safe }
+          | _ => .thmDecl { decl with value }
   let proof := rename sol.value
   let proofType ← ofExceptKernelException <| Kernel.check (← getEnv) {} proof
   unless ← isDefEq proofType statement do
