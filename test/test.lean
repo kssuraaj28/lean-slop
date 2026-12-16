@@ -19,8 +19,6 @@ theorem add_comm' : ∀ m n : Nat, m + n = n + m := by
   slop
 
 #print add_comm'
-#check add_comm'._slop.zero_add'
-#check add_comm'._slop.succ_add'
 #print axioms add_comm'
 
 -- Not in test_sol.lean
