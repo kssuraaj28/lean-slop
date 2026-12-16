@@ -66,11 +66,15 @@ def useSolution (folder : System.FilePath) (name solName : Name) (goal : Expr) :
     throwError "slop: the proof of {solName} is wrong, it proves{indentExpr proofType}"
   closeMainGoal `slop proof
 
-/-- Proves `x` with `x.slop_<hash of goal>` from the export. -/
+/-- Proves `x` with `x.slop_<hash of statement>` from the export. -/
 elab "slop" : tactic => do
   let some name ← Term.getDeclName? | throwError "slop: not inside a declaration"
   let goal ← getMainTarget
-  let hash := String.ofList (Nat.toDigits 16 goal.hash.toNat)
+  -- The goal, with its context in front: `∀ context, goal`.
+  let statement ← withMainContext do
+    let context := (← getLCtx).decls.toArray.filterMap id |>.filter (!·.isImplementationDetail)
+    instantiateMVars (← mkForallFVars (context.map (·.toExpr)) goal)
+  let hash := String.ofList (Nat.toDigits 16 statement.hash.toNat)
   let solName := name.str s!"slop_{hash}"
   -- The folder of the file using `slop`.
   let folder := (System.FilePath.mk (← getFileName)).parent.getD "."
