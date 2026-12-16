@@ -22,6 +22,7 @@
 
 # Other
 - Lean is multithreaded wow. We use locks to write to requirements file
+- If there's an error in a file, lean changes it to sorry and continues
 
 # Tricks
 #eval IO.currentDir

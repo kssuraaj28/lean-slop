@@ -80,4 +80,6 @@ elab "slop" : tactic => do
     useSolution folder name solName goal
   catch e =>
     if recording then record folder missingFile solName
-    throw e
+    -- Warn and act like `sorry`.
+    logWarning e.toMessageData
+    (← getMainGoal).admit (synthetic := false)

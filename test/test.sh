@@ -16,3 +16,6 @@ lake -d .. build slop
 # Check the user's file, where `slop` reads the exported proof.
 # Not `lake build test`: Lake would skip it if only the export changed.
 lake -d .. env lean test.lean
+
+# Only `w` should be missing.
+cat .slop.missing
