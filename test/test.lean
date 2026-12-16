@@ -57,6 +57,12 @@ theorem cases_on : ∀ p q : Prop, p ∨ q → q ∨ p := by
 theorem own_def : ∀ n : Nat, n + n = 2 * n := by
   slop
 
+-- The solution gets `double` by importing this file
+def double (n : Nat) : Nat := n + n
+
+theorem double_succ (n : Nat) : double (n + 1) = double n + 2 := by
+  slop
+
 -- Not in test_sol.lean
 theorem w : 2 + 2 = 4 := by
   slop

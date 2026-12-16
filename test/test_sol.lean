@@ -1,3 +1,5 @@
+import test
+
 theorem x.slop_c2f4bb9a : True := by
   trivial
 
@@ -66,12 +68,17 @@ theorem cases_on.slop_df9e1f5 : ∀ p q : Prop, p ∨ q → q ∨ p := by
   | .inl hp => exact .inr hp
   | .inr hq => exact .inl hq
 
-def double (n : Nat) : Nat := n + n
+def twice (n : Nat) : Nat := n + n
 
-theorem double_eq : ∀ n : Nat, double n = 2 * n := by
+theorem twice_eq : ∀ n : Nat, twice n = 2 * n := by
   intro n
-  unfold double
+  unfold twice
   omega
 
 theorem own_def.slop_9120b048 : ∀ n : Nat, n + n = 2 * n := by
-  exact double_eq
+  exact twice_eq
+
+theorem double_succ.slop_90c7f96 : ∀ n : Nat, double (n + 1) = double n + 2 := by
+  intro n
+  unfold double
+  omega
