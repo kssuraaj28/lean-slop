@@ -7,3 +7,4 @@
 - lean x.lean only typechecks
 - lean x.lean -o ... is what compiles
 - lake env <cmd exec> is like env <cmd exec>. It sets the lakefile appropriately
+- lakefile is like the pyproject.toml file. manifest is like the lockfile. Except for some edge case about python version
