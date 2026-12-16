@@ -6,7 +6,7 @@ cd "$(dirname "$0")"
 # `-d ..` tells Lake that the project (the lakefile) is one folder up. We stay in test/.
 lake -d .. build slop
 
-# 1st run: `slop` writes the names it needs to .slop.all.
+# 1st run: `slop` writes the names it needs to .slop.all_names.
 lake -d .. env lean test.lean > /dev/null
 
 # Compile the solution, then export its proofs.
@@ -16,7 +16,7 @@ lean -o test_sol.olean test_sol.lean
 # When you do lake + env, you don't need to pass in this option
 # --ignore-missing: some names may not have a proof yet
 # TODO: is this what we want?
-LEAN_PATH=. elan run stable leanexport --ignore-missing test_sol -- $(cat .slop.all) > test_sol.export # modules -- constants
+LEAN_PATH=. elan run stable leanexport --ignore-missing test_sol -- $(cat .slop.all_names) > test_sol.export # modules -- constants
 
 # 2nd run: `slop` reads the exported proofs.
 # Not `lake build test`: Lake would skip it if only the export changed.

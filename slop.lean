@@ -3,27 +3,33 @@ import LeanExport.Parse
 import Std.Sync.Mutex
 open Lean Elab Tactic Meta
 
-/-- Lists every proof needed. -/
-def allFile := ".slop.all"
+/-- Lists the name of every proof needed. -/
+def allNamesFile := ".slop.all_names"
 
-/-- Lists the proofs that are missing or broken. -/
+/-- Lists the theorems whose proofs are missing or broken. -/
 def missingFile := ".slop.missing"
 
 /-- Have the files been cleared in this run?
 TODO: `addImportedFn` might be another way to do this. -/
 initialize initialized : Std.Mutex Bool ← Std.Mutex.new false
 
-/-- Adds `solName` to `file` in `folder`.
-TODO: should we write the statement as well? -/
-def record (folder : System.FilePath) (file : String) (solName : Name) : IO Unit :=
+/-- Adds `line` to `file` in `folder`. -/
+def record (folder : System.FilePath) (file line : String) : IO Unit :=
   initialized.atomically do
     unless ← get do
       -- Clearing
-      IO.FS.writeFile (folder / allFile) ""
+      IO.FS.writeFile (folder / allNamesFile) ""
       IO.FS.writeFile (folder / missingFile) ""
       set true
     let handle ← IO.FS.Handle.mk (folder / file) .append
-    handle.putStrLn solName.toString
+    handle.putStrLn line
+
+/-- `theorem name.{u} : statement`, as text. -/
+def theoremText (name : Name) (statement : Expr) : MetaM String := do
+  let us := (collectLevelParams {} statement).params.toList
+  let levels := if us.isEmpty then "" else s!".\{{", ".intercalate (us.map toString)}}"
+  let type ← withOptions (pp.fullNames.set · true) <| ppExpr statement
+  return s!"theorem {name}{levels} : {type}"
 
 /-- Helper theorems and `def`s that `e` needs and we don't have. -/
 partial def findHelpers (exported : LeanExport.ExportedEnv) (e : Expr) (found : NameSet := {}) :
@@ -88,11 +94,11 @@ elab "slop" : tactic => do
   let folder := (System.FilePath.mk (← getFileName)).parent.getD "."
   -- Not in the editor.
   let recording := !Elab.inServer.get (← getOptions)
-  if recording then record folder allFile solName
+  if recording then record folder allNamesFile solName.toString
   try
     useSolution folder name solName statement args
   catch e =>
-    if recording then record folder missingFile solName
+    if recording then record folder missingFile (← theoremText solName statement)
     -- Warn and act like `sorry`.
     logWarning e.toMessageData
     (← getMainGoal).admit (synthetic := false)
