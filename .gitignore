@@ -1,3 +1,4 @@
 *.olean
 *.export
 .lake/
+.slop.requirements

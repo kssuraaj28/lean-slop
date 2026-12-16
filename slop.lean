@@ -1,6 +1,25 @@
 import Lean
 import LeanExport.Parse
+import Std.Sync.Mutex
 open Lean Elab Tactic Meta
+
+/-- The file where each `slop` writes the name of the proof it needs. -/
+def requirementsFile := ".slop.requirements"
+
+/-- Has any `slop` written to the requirements file yet? The first one in a run clears the file, and
+the rest append to it. The `Mutex` is a lock, since `slop`s may run in parallel.
+
+TODO: an environment extension's `addImportedFn` might be another way to clear the file. It runs on
+import, so it would also clear it when no `slop` is left, but it isn't told the filename. -/
+initialize initialized : Std.Mutex Bool ← Std.Mutex.new false
+
+/-- Writes `solName` to the requirements file in `folder`. -/
+def addRequirement (folder : System.FilePath) (solName : Name) : IO Unit :=
+  initialized.atomically do
+    let mode := if ← get then .append else .write
+    let handle ← IO.FS.Handle.mk (folder / requirementsFile) mode
+    handle.putStrLn solName.toString
+    set true
 
 /-- Names of the helper theorems that `e` needs, directly or indirectly, but we don't have yet. -/
 partial def findHelpers (exported : LeanExport.ExportedEnv) (e : Expr) (found : NameSet := {}) :
@@ -21,9 +40,12 @@ elab "slop" : tactic => do
   let goal ← getMainTarget
   let hash := String.ofList (Nat.toDigits 16 goal.hash.toNat)
   let solName := name.str s!"slop_{hash}"
-  -- Read the export file back into Lean declarations.
   -- Look next to the file that uses `slop`, wherever Lean is run from.
   let folder := (System.FilePath.mk (← getFileName)).parent.getD "."
+  -- Not in the editor, where `slop` reruns as you type.
+  unless Elab.inServer.get (← getOptions) do
+    addRequirement folder solName
+  -- Read the export file back into Lean declarations.
   let handle ← IO.FS.Handle.mk (folder / "test_sol.export") .read
   let exported ← LeanExport.parseStream (.ofHandle handle)
   let some (.thmInfo sol) := exported.constMap[solName]?

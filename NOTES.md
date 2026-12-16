@@ -13,6 +13,15 @@
 # Elab.inserver
 - Are you running in language server or in compiler TODO
 - Also, the re-run behavior in editor TODO
+- is an option apparently. IO monad cannot access it
+
+# initialize  vs addImportedFn
+- A way to have singletons in modules
+- You can have flags, etc.
+- You could also have seveal init statements per module
+
+# Other
+- Lean is multithreaded wow. We use locks to write to requirements file
 
 # Tricks
 #eval IO.currentDir
