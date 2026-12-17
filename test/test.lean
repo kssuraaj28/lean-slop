@@ -90,3 +90,7 @@ def Tree.mirror : Tree → Tree
 
 theorem mirror_mirror (t : Tree) : t.mirror.mirror = t := by
   slop
+
+-- The solution defines its own inductive type
+theorem own_inductive (n : Nat) : n + n ≠ 1 := by
+  slop

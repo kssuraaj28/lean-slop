@@ -105,3 +105,26 @@ theorem mirror_mirror.slop_595875f8 : ∀ t : Tree, t.mirror.mirror = t := by
   | node l r ihl ihr =>
     show Tree.node l.mirror.mirror r.mirror.mirror = Tree.node l r
     rw [ihl, ihr]
+
+inductive IsEven : Nat → Prop
+  | zero : IsEven 0
+  | step : ∀ n, IsEven n → IsEven (n + 2)
+
+theorem isEven_double : ∀ n : Nat, IsEven (n + n) := by
+  intro n
+  induction n with
+  | zero => exact .zero
+  | succ n ih =>
+    have h : (n + 1) + (n + 1) = (n + n) + 2 := by omega
+    rw [h]
+    exact .step _ ih
+
+theorem not_isEven_one : ¬IsEven 1 := by
+  intro h
+  cases h
+
+theorem own_inductive.slop_8e9dc1c0 : ∀ n : Nat, n + n ≠ 1 := by
+  intro n h
+  have e := isEven_double n
+  rw [h] at e
+  exact not_isEven_one e
