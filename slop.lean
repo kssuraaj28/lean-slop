@@ -31,7 +31,7 @@ def theoremText (name : Name) (statement : Expr) : MetaM String := do
   let type ← withOptions (pp.fullNames.set · true) <| ppExpr statement
   return s!"theorem {name}{levels} : {type}"
 
-/-- Helper theorems and `def`s that `e` needs and we don't have. -/
+/-- Helpers that `e` needs and we don't have. -/
 partial def findHelpers (exported : LeanExport.ExportedEnv) (e : Expr) (found : NameSet := {}) :
     TacticM NameSet := do
   let mut found := found
@@ -39,11 +39,30 @@ partial def findHelpers (exported : LeanExport.ExportedEnv) (e : Expr) (found : 
     if (← getEnv).contains c || found.contains c then continue
     let some helper := exported.constMap[c]?
       | throwError "slop: helper {c} is not in the export"
-    unless helper matches .thmInfo _ | .defnInfo _ do
-      throwError "slop: helper {c} is not a theorem or def"
-    found ← findHelpers exported helper.type (found.insert c)
-    found ← findHelpers exported (helper.value! (allowOpaque := true)) found
+    found := found.insert c
+    match helper with
+    | .thmInfo _ | .defnInfo _ =>
+      found ← findHelpers exported helper.type found
+      found ← findHelpers exported (helper.value! (allowOpaque := true)) found
+    | .inductInfo v =>
+      found ← findHelpers exported v.type found
+      for other in v.all ++ v.ctors do
+        found ← findHelpers exported (mkConst other) found
+    | .ctorInfo v =>
+      found ← findHelpers exported v.type found
+      found ← findHelpers exported (mkConst v.induct) found
+    | .recInfo v =>
+      for type in v.all do
+        found ← findHelpers exported (mkConst type) found
+    | _ => throwError "slop: helper {c} is not a theorem, def or inductive type"
   return found
+
+/-- Applies `f` to every constant name in `e`. -/
+partial def renameConstants (f : Name → Name) (e : Expr) : Expr :=
+  e.replace fun
+    | .const c us => some (.const (f c) us)
+    | .proj type i e => some (.proj (f type) i (renameConstants f e))
+    | _ => none
 
 /-- Proves `statement` with `solName` from the export, then closes the goal by applying it to `args`. -/
 def useSolution (folder : System.FilePath) (name solName : Name) (statement : Expr)
@@ -56,22 +75,31 @@ def useSolution (folder : System.FilePath) (name solName : Name) (statement : Ex
     throwError "slop: {solName} in test_sol.export proves{indentExpr sol.type}"
   let helpers ← findHelpers exported sol.value
   -- New names must start with `name`. The underscore makes them internal.
-  let newName (c : Name) : Name := name ++ `_slop ++ c
-  let rename (e : Expr) : Expr := e.replace fun
-    | .const c us => if helpers.contains c then some (.const (newName c) us) else none
-    | _ => none
+  let newName (c : Name) : Name := if helpers.contains c then name ++ `_slop ++ c else c
+  let rename := renameConstants newName
   -- `constOrder` has dependencies first.
   for c in exported.constOrder do
     -- Another `slop` in this theorem may have added it already.
     if helpers.contains c && !(← getEnv).contains (newName c) then
       let h := exported.constMap[c]!
       let decl := { h.toConstantVal with name := newName c, type := rename h.type }
-      let value := rename (h.value! (allowOpaque := true))
+      let type (c : Name) : Expr := rename exported.constMap[c]!.type
+      let declaration ← match h with
+        | .thmInfo t => pure <| .thmDecl { decl with value := rename t.value }
+        | .defnInfo d => pure <| .defnDecl {
+            decl with value := rename d.value, hints := d.hints, safety := .safe }
+        | .inductInfo v =>
+          let types ← v.all.mapM fun t => do
+            let some (ConstantInfo.inductInfo i) := exported.constMap[t]?
+              | throwError "slop: {t} is not an inductive type"
+            let ctors := i.ctors.map fun k => { name := newName k, type := type k }
+            pure { name := newName t, type := type t, ctors : InductiveType }
+          pure <| .inductDecl v.levelParams v.numParams types (isUnsafe := false)
+        -- Constructors and recursors come with their inductive type.
+        | _ => continue
       -- Async off: wait for the kernel.
       withOptions (Elab.async.set · false) do
-        addDecl <| match h with
-          | .defnInfo d => .defnDecl { decl with value, hints := d.hints, safety := .safe }
-          | _ => .thmDecl { decl with value }
+        addDecl declaration
   let proof := rename sol.value
   let proofType ← ofExceptKernelException <| Kernel.check (← getEnv) {} proof
   unless ← isDefEq proofType statement do

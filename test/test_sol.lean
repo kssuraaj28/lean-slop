@@ -128,3 +128,11 @@ theorem own_inductive.slop_8e9dc1c0 : ∀ n : Nat, n + n ≠ 1 := by
   have e := isEven_double n
   rw [h] at e
   exact not_isEven_one e
+
+structure Point where
+  x : Nat
+  y : Nat
+  sum : x + y = 3
+
+theorem own_structure.slop_c0178a03 : 2 + 1 = 3 := by
+  exact (Point.mk 2 1 rfl).sum

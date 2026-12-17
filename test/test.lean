@@ -94,3 +94,7 @@ theorem mirror_mirror (t : Tree) : t.mirror.mirror = t := by
 -- The solution defines its own inductive type
 theorem own_inductive (n : Nat) : n + n ≠ 1 := by
   slop
+
+-- The solution defines its own structure
+theorem own_structure : 2 + 1 = 3 := by
+  slop
