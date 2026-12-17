@@ -32,6 +32,8 @@ To compile and run, use `lean -c` and `leanc`
 - When compiling a file to an olean, does it 'run'? In C, when I compile something into a .o, it doesn't 'run'. It depends apparently. You can have code that runs during compile time, but not import time, and vice versa. Editors are always compiling
 - `--run` is another thing.
 - I'm just going to call `lean`ing  your file (instead of compile / run). And I don't care about the c target.
+- There's a debug.skipKernelTC thing too which lets you have a proof term of 'false'
+- `leanchecker` can run olean files as well as json exports. Also, leanchecker will not run the initialize things like when you import the module
 
 # Tricks
 #eval IO.currentDir
