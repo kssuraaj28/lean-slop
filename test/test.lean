@@ -68,3 +68,13 @@ theorem w : 2 + 2 = 4 := by
   slop
 
 #print axioms w
+
+def sumTo : Nat → Nat
+    | 0 => 0
+    | n + 1 => (n + 1) + sumTo n
+
+theorem sumTo_formula (n : Nat) : 2 * sumTo n = n * (n + 1) := by
+  slop
+
+theorem n_not_succ: ∀ n, ¬ (n = n + 2) := by
+  slop

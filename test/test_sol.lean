@@ -82,3 +82,18 @@ theorem double_succ.slop_90c7f96 : ∀ n : Nat, double (n + 1) = double n + 2 :=
   intro n
   unfold double
   omega
+
+theorem sumTo_succ : ∀ n : Nat, sumTo (n + 1) = (n + 1) + sumTo n := by
+  intro n
+  rfl
+
+theorem sumTo_formula.slop_180bfeb4 : ∀ n : Nat, 2 * sumTo n = n * (n + 1) := by
+  intro n
+  induction n with
+  | zero => rfl
+  | succ n ih =>
+    rw [sumTo_succ, Nat.mul_add, ih, ← Nat.add_mul, Nat.mul_comm, Nat.add_comm 2 n]
+
+theorem n_not_succ.slop_c8c70592 : ∀ n : Nat, ¬n = n + 2 := by
+  intro n h
+  omega
