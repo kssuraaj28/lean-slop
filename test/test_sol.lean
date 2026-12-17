@@ -97,3 +97,11 @@ theorem sumTo_formula.slop_180bfeb4 : ∀ n : Nat, 2 * sumTo n = n * (n + 1) := 
 theorem n_not_succ.slop_c8c70592 : ∀ n : Nat, ¬n = n + 2 := by
   intro n h
   omega
+
+theorem mirror_mirror.slop_595875f8 : ∀ t : Tree, t.mirror.mirror = t := by
+  intro t
+  induction t with
+  | leaf => rfl
+  | node l r ihl ihr =>
+    show Tree.node l.mirror.mirror r.mirror.mirror = Tree.node l r
+    rw [ihl, ihr]

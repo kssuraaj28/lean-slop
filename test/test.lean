@@ -78,3 +78,15 @@ theorem sumTo_formula (n : Nat) : 2 * sumTo n = n * (n + 1) := by
 
 theorem n_not_succ: ∀ n, ¬ (n = n + 2) := by
   slop
+
+-- An inductive type in this file
+inductive Tree where
+  | leaf
+  | node (l r : Tree)
+
+def Tree.mirror : Tree → Tree
+  | leaf => leaf
+  | node l r => node r.mirror l.mirror
+
+theorem mirror_mirror (t : Tree) : t.mirror.mirror = t := by
+  slop
