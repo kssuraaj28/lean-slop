@@ -4,3 +4,7 @@ name = "lean-slop" #package name
 name = "slop" #slop.lean
 
 # No need to exclude test/: Lake only builds what is declared here.
+
+[[lean_exe]]
+name = "slop_exporter"
+srcDir = "ai_tools"

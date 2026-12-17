@@ -17,8 +17,7 @@ lake -d ../.. env lean -o test.olean test.lean > /dev/null
 LEAN_PATH=. lake -d ../.. env lean -o test_sol.olean test_sol.lean
 
 # Export its proofs: slop_exporter <module>
-# --run: run the file's `main` by interpreting it, without building an executable. 
-LEAN_PATH=. lake -d ../.. env lean --run slop_exporter.lean test_sol > test_sol.export
+LEAN_PATH=. lake -d ../.. exe slop_exporter test_sol > test_sol.export
 
 # 2nd run: `slop` reads the proofs.
 # Not `lake build`: it wouldn't notice that the export changed.

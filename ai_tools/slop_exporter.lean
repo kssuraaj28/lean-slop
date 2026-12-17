@@ -6,8 +6,12 @@ TODO: take several modules, for when the definitions are split over more than on
 def main (args : List String) : IO Unit := do
   let [module] := args | throw (.userError "usage: slop_exporter <module>")
   let module := module.toName
+  -- Look for `.olean` files in LEAN_PATH and Lean's own library. `importModules` fails without this.
+  -- TODO: I don't really understand this.
+  -- Is the module looked for in the cwd? Are its dependencies looked for in LEAN_PATH?
+  -- We run this with LEAN_PATH=. What happens if we don't?
   initSearchPath (← findSysroot)
-  -- Loads all dependencies too, so it looks at LEAN_PATH to find them.
+  -- Loads the module with its dependencies.
   let env ← importModules #[{ module }] {}
   let (data, _) ← readModuleData (← findOLean module)
   M.run env do
