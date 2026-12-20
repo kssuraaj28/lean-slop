@@ -8,3 +8,5 @@ path = "../.."
 
 [[lean_lib]]
 name = "test" # shortcut for roots = ["test"]; with srcDir, which defaults to ".", that's test.lean
+# Rebuilds test when the JSON export changes. Lake can't tell from `import slop` that test reads it.
+needs = ["@lean-slop/slopExport"]

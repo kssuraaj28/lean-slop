@@ -34,6 +34,8 @@ To compile and run, use `lean -c` and `leanc`
 - I'm just going to call `lean`ing  your file (instead of compile / run). And I don't care about the c target.
 - There's a debug.skipKernelTC thing too which lets you have a proof term of 'false'
 - `leanchecker` can run olean files as well as json exports. Also, leanchecker will not run the initialize things like when you import the module
+- In `lake`, there are two ways to build dependencies: (1) `import` lines in lean files, and (2) `needs` lines in the lakefile
+- TODO learn how `targets` work in `lakefile.lean`
 
 # Tricks
 #eval IO.currentDir

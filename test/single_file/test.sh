@@ -13,8 +13,7 @@ lake env lean -o test_sol.olean test_sol.lean
 LEAN_PATH=. lake exe slop_exporter test_sol > test_sol.export
 
 # 2nd run: `slop` reads the proofs.
-# Not `lake build`: it wouldn't notice that the export changed.
-lake env lean test.lean
+lake build test
 
 # Only `w` should be missing.
 cat .slop.missing
