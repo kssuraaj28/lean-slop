@@ -1,4 +1,3 @@
 *.olean
 *.export
 .lake/
-.slop.*

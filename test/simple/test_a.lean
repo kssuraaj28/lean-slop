@@ -107,8 +107,8 @@ theorem own_inductive (n : Nat) : n + n ≠ 1 := by
 theorem own_structure : 2 + 1 = 3 := by
   slop
 
--- TODO: guard the next two. Their warnings differ in the 1st run, when the export is empty.
--- Fix: move them to a `post` file that no solution imports (solutions import `pre`), and build it only after the export.
+-- TODO: guard the next three. Their warnings differ in the 1st run, when the export is empty.
+-- Fix: a new test directory with `pre` and `post` files. Solutions import `pre`; `post` has these and is built only after the export.
 
 -- The solution proves a different statement under the right name
 theorem wrong_statement : 1 + 1 = 2 := by
@@ -116,4 +116,8 @@ theorem wrong_statement : 1 + 1 = 2 := by
 
 -- The solution uses an axiom it made up
 theorem uses_axiom : 0 = 1 := by
+  slop
+
+-- The solution adds a wrong proof without the kernel checking it
+theorem unchecked_proof : 0 = 1 := by
   slop

@@ -144,3 +144,11 @@ axiom cheat : 0 = 1
 
 theorem uses_axiom.slop_9de61f8 : 0 = 1 :=
   cheat
+
+-- Adds `True.intro` as a proof of `0 = 1`, without the kernel checking it.
+open Lean Elab Command in
+run_cmd do
+  let type ← liftTermElabM do instantiateMVars (← Term.elabTerm (← `((0 : Nat) = 1)) none)
+  let decl := Declaration.thmDecl
+    { name := `unchecked_proof.slop_9de61f8, levelParams := [], type, value := mkConst ``True.intro }
+  liftCoreM <| withOptions (debug.skipKernelTC.set · true) (addDecl decl)
