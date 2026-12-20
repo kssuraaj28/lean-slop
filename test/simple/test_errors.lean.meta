@@ -17,6 +17,7 @@ slop_header none
 
 /--
 warning: slop: no export, see slop_header
+needed: theorem no_export.slop_c2f4bb9a : True
 ---
 warning: declaration uses `sorry`
 -/

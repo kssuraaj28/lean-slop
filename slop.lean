@@ -76,6 +76,13 @@ def useSolution (exportFile : System.FilePath) (exported : LeanExport.ExportedEn
     throwError "slop: the proof of {solName} is wrong, it proves{indentExpr proofType}"
   closeMainGoal `slop (mkAppN proof args)
 
+/-- `theorem name.{u} : statement`, as text. -/
+def theoremText (name : Name) (statement : Expr) : MetaM String := do
+  let us := (collectLevelParams {} statement).params.toList
+  let levels := if us.isEmpty then "" else s!".\{{", ".intercalate (us.map toString)}}"
+  let type ← withOptions (pp.fullNames.set · true) <| ppExpr statement
+  return s!"theorem {name}{levels} : {type}"
+
 /-- What this file's `slop_header` read: `none` before it, `some none` if it failed.
 Not saved to the `.olean`, so importers don't see it.
 TODO: learn how `registerEnvExtension` works. -/
@@ -126,6 +133,6 @@ elab "slop" : tactic => do
     let some (exportFile, exported) := read | throwError "slop: no export, see slop_header"
     useSolution exportFile exported name solName statement args
   catch e =>
-    -- Warn and act like `sorry`.
-    logWarning e.toMessageData
+    -- Warn with the theorem that's needed, and act like `sorry`.
+    logWarning m!"{e.toMessageData}\nneeded: {← theoremText solName statement}"
     (← getMainGoal).admit (synthetic := false)

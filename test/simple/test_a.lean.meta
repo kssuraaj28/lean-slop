@@ -69,6 +69,7 @@ theorem double_succ (n : Nat) : double (n + 1) = double n + 2 := by
 --#post-start
 /--
 warning: slop: no theorem w.slop_da16bff1 in .ai_slop_export/test_a.export
+needed: theorem w.slop_da16bff1 : 2 + 2 = 4
 ---
 warning: declaration uses `sorry`
 -/
@@ -77,6 +78,7 @@ warning: declaration uses `sorry`
 --#pre-start
 /--
 warning: slop: no export, see slop_header
+needed: theorem w.slop_da16bff1 : 2 + 2 = 4
 ---
 warning: declaration uses `sorry`
 -/
@@ -122,6 +124,7 @@ theorem own_structure : 2 + 1 = 3 := by
 /--
 warning: slop: wrong_statement.slop_54cb9ba8 in .ai_slop_export/test_a.export proves
   2 + 2 = 4
+needed: theorem wrong_statement.slop_54cb9ba8 : 1 + 1 = 2
 ---
 warning: declaration uses `sorry`
 -/
@@ -130,6 +133,7 @@ warning: declaration uses `sorry`
 --#pre-start
 /--
 warning: slop: no export, see slop_header
+needed: theorem wrong_statement.slop_54cb9ba8 : 1 + 1 = 2
 ---
 warning: declaration uses `sorry`
 -/
@@ -142,6 +146,7 @@ theorem wrong_statement : 1 + 1 = 2 := by
 --#post-start
 /--
 warning: slop: helper cheat is not a theorem, def or inductive type
+needed: theorem uses_axiom.slop_9de61f8 : 0 = 1
 ---
 warning: declaration uses `sorry`
 -/
@@ -150,6 +155,7 @@ warning: declaration uses `sorry`
 --#pre-start
 /--
 warning: slop: no export, see slop_header
+needed: theorem uses_axiom.slop_9de61f8 : 0 = 1
 ---
 warning: declaration uses `sorry`
 -/
@@ -163,6 +169,7 @@ theorem uses_axiom : 0 = 1 := by
 /--
 warning: slop: the proof of unchecked_proof.slop_9de61f8 is wrong, it proves
   True
+needed: theorem unchecked_proof.slop_9de61f8 : 0 = 1
 ---
 warning: declaration uses `sorry`
 -/
@@ -171,6 +178,7 @@ warning: declaration uses `sorry`
 --#pre-start
 /--
 warning: slop: no export, see slop_header
+needed: theorem unchecked_proof.slop_9de61f8 : 0 = 1
 ---
 warning: declaration uses `sorry`
 -/
