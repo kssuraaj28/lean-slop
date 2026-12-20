@@ -36,10 +36,8 @@ partial def renameConstants (f : Name → Name) (e : Expr) : Expr :=
     | _ => none
 
 /-- Proves `statement` with `solName` from the export, then closes the goal by applying it to `args`. -/
-def useSolution (root exportFile : System.FilePath) (name solName : Name) (statement : Expr)
-    (args : Array Expr) : TacticM Unit := do
-  let handle ← IO.FS.Handle.mk (root / exportFile) .read
-  let exported ← LeanExport.parseStream (.ofHandle handle)
+def useSolution (exportFile : System.FilePath) (exported : LeanExport.ExportedEnv) (name solName : Name)
+    (statement : Expr) (args : Array Expr) : TacticM Unit := do
   let some (.thmInfo sol) := exported.constMap[solName]?
     | throwError "slop: no theorem {solName} in {exportFile}"
   unless ← isDefEq sol.type statement do
@@ -77,20 +75,35 @@ def useSolution (root exportFile : System.FilePath) (name solName : Name) (state
     throwError "slop: the proof of {solName} is wrong, it proves{indentExpr proofType}"
   closeMainGoal `slop (mkAppN proof args)
 
-/-- Has this file's `slop_header` been seen? Not saved to the `.olean`, so importers don't see it.
+/-- What this file's `slop_header` read: `none` before it, `some none` if it failed.
+Not saved to the `.olean`, so importers don't see it.
 TODO: learn how `registerEnvExtension` works. -/
-initialize headerSeen : EnvExtension Bool ← registerEnvExtension (pure false)
+initialize header : EnvExtension (Option (Option (System.FilePath × LeanExport.ExportedEnv))) ←
+  registerEnvExtension (pure none)
 
-/-- Must come before any `slop`, once per file, outside any section or namespace. -/
+/-- Reads this file's export. Must come before any `slop`, once per file, outside any section or namespace. -/
 elab "slop_header" : command => do
   if (← Command.getScopes).length > 1 then
     throwError "slop_header: not allowed inside a section or namespace"
-  if headerSeen.getState (← getEnv) then throwError "slop_header: already set"
-  modifyEnv (headerSeen.setState · true)
+  if (header.getState (← getEnv)).isSome then throwError "slop_header: already set"
+  -- Failed, until the export is read.
+  modifyEnv (header.setState · (some none))
+  -- The folder of this file.
+  let folder := (System.FilePath.mk (← getFileName)).parent.getD "."
+  -- The project root: for module `Foo.Bar`, one folder up.
+  let module ← getMainModule
+  let root := (List.range (module.components.length - 1)).foldl (fun f _ => f.parent.getD ".") folder
+  -- `Foo/Bar.lean` reads `<root>/.ai_slop_export/Foo/Bar.export`.
+  let exportFile := modToFilePath ".ai_slop_export" module "export"
+  unless ← (root / exportFile).pathExists do
+    throwError "slop_header: {exportFile} not found"
+  let handle ← IO.FS.Handle.mk (root / exportFile) .read
+  let exported ← LeanExport.parseStream (.ofHandle handle)
+  modifyEnv (header.setState · (some (some (exportFile, exported))))
 
 /-- Proves `x` with `x.slop_<hash of statement>` from the export. -/
 elab "slop" : tactic => do
-  unless headerSeen.getState (← getEnv) do throwError "slop: slop_header not set"
+  let some read := header.getState (← getEnv) | throwError "slop: slop_header not set"
   let some name ← Term.getDeclName? | throwError "slop: not inside a declaration"
   let goal ← getMainTarget
   -- The goal, with its context in front: `∀ context, goal`.
@@ -101,17 +114,9 @@ elab "slop" : tactic => do
   let args := context.filter (!·.isLet) |>.map (·.toExpr)
   let hash := String.ofList (Nat.toDigits 16 statement.hash.toNat)
   let solName := name.str s!"slop_{hash}"
-  -- The folder of the file using `slop`.
-  let folder := (System.FilePath.mk (← getFileName)).parent.getD "."
-  -- The project root: for module `Foo.Bar`, one folder up.
-  let module ← getMainModule
-  let root := (List.range (module.components.length - 1)).foldl (fun f _ => f.parent.getD ".") folder
-  -- `Foo/Bar.lean` reads `<root>/.ai_slop_export/Foo/Bar.export`.
-  let exportFile := modToFilePath ".ai_slop_export" module "export"
-  unless ← (root / exportFile).pathExists do
-    throwError "slop: {exportFile} not found"
   try
-    useSolution root exportFile name solName statement args
+    let some (exportFile, exported) := read | throwError "slop: no export, see slop_header"
+    useSolution exportFile exported name solName statement args
   catch e =>
     -- Warn and act like `sorry`.
     logWarning e.toMessageData
