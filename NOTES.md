@@ -37,5 +37,10 @@ To compile and run, use `lean -c` and `leanc`
 - In `lake`, there are two ways to build dependencies: (1) `import` lines in lean files, and (2) `needs` lines in the lakefile
 - TODO learn how `targets` work in `lakefile.lean`
 
+# Modules, libraries and packages
+- A .lean file is a module
+- A collection of modules is a library (lean_lib)
+- A package is a collection of libraries and executables (described by one lakefile)
+
 # Tricks
 #eval IO.currentDir
