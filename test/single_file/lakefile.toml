@@ -1,0 +1,8 @@
+name = "single_file"
+
+[[require]]
+name = "lean-slop"
+path = "../.."
+
+[[lean_lib]]
+name = "test" # shortcut for roots = ["test"]; with srcDir, which defaults to ".", that's test.lean
