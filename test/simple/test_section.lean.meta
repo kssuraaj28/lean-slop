@@ -5,13 +5,13 @@ import slop
 section
 /-- error: slop_header: not allowed inside a section or namespace -/
 #guard_msgs in
-slop_header
+slop_header none
 end
 
 namespace N
 /-- error: slop_header: not allowed inside a section or namespace -/
 #guard_msgs in
-slop_header
+slop_header none
 end N
 
 -- Neither of them counted.

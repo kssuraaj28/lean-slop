@@ -1,6 +1,6 @@
 import slop
 
-slop_header
+slop_header none
 
 -- The export is written by hand: the proof is `1 + 1 = 2` itself, which isn't a proof.
 --#post-start
@@ -14,7 +14,7 @@ warning: declaration uses `sorry`
 --#post-end
 --#pre-start
 /--
-warning: slop: no theorem fake_proof.slop_54cb9ba8 in .ai_slop_export/test_fake_export.export
+warning: slop: no export, see slop_header
 ---
 warning: declaration uses `sorry`
 -/

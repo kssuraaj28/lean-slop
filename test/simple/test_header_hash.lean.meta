@@ -1,0 +1,12 @@
+import slop
+
+-- Never gets the right hash.
+--#post-start
+/-- error: slop_header: .ai_slop_export/test_header_hash.export has hash 7b3946bc9794748b, not 0 -/
+#guard_msgs in
+--#post-end
+--#pre-start
+/-- error: slop_header: .ai_slop_export/test_header_hash.export not found -/
+#guard_msgs in
+--#pre-end
+slop_header "0"

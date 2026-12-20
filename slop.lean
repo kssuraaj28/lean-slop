@@ -1,5 +1,6 @@
 import Lean
 import LeanExport.Parse
+import slop_paths
 open Lean Elab Tactic Meta
 
 /-- Helpers that `e` needs and we don't have. -/
@@ -81,8 +82,9 @@ TODO: learn how `registerEnvExtension` works. -/
 initialize header : EnvExtension (Option (Option (System.FilePath × LeanExport.ExportedEnv))) ←
   registerEnvExtension (pure none)
 
-/-- Reads this file's export. Must come before any `slop`, once per file, outside any section or namespace. -/
-elab "slop_header" : command => do
+/-- `slop_header none`: this file has no export. `slop_header "<hash>"`: reads this file's export,
+which must have that hash. Must come before any `slop`, once per file, outside any section or namespace. -/
+elab "slop_header" ppSpace value:(str <|> &"none") : command => do
   if (← Command.getScopes).length > 1 then
     throwError "slop_header: not allowed inside a section or namespace"
   if (header.getState (← getEnv)).isSome then throwError "slop_header: already set"
@@ -94,9 +96,15 @@ elab "slop_header" : command => do
   let module ← getMainModule
   let root := (List.range (module.components.length - 1)).foldl (fun f _ => f.parent.getD ".") folder
   -- `Foo/Bar.lean` reads `<root>/.ai_slop_export/Foo/Bar.export`.
-  let exportFile := modToFilePath ".ai_slop_export" module "export"
-  unless ← (root / exportFile).pathExists do
+  let exportFile := Slop.Internal.exportPath module
+  let exists_ ← (root / exportFile).pathExists
+  let some expected := value.raw.isStrLit? | do
+    if exists_ then throwError "slop_header: none, but {exportFile} exists"
+  unless exists_ do
     throwError "slop_header: {exportFile} not found"
+  let actual := Slop.Internal.exportHash (← IO.FS.readFile (root / exportFile))
+  unless actual == expected do
+    throwError "slop_header: {exportFile} has hash {actual}, not {expected}"
   let handle ← IO.FS.Handle.mk (root / exportFile) .read
   let exported ← LeanExport.parseStream (.ofHandle handle)
   modifyEnv (header.setState · (some (some (exportFile, exported))))

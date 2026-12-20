@@ -1,6 +1,6 @@
 import slop
 
-slop_header
+slop_header none
 
 theorem mul_example : 2 * 3 = 6 := by
   slop

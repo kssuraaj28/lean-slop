@@ -2,9 +2,13 @@ name = "lean-slop" #package name
 
 [[lean_lib]]
 name = "slop" #slop.lean
+roots = ["slop", "slop_paths"]
 
 # No need to exclude test/: Lake only builds what is declared here.
 
 [[lean_exe]]
 name = "slop_exporter"
 srcDir = "ai_tools"
+
+[[lean_exe]]
+name = "slop_stamp" #slop_stamp.lean

@@ -1,6 +1,6 @@
 import slop
 
-slop_header
+slop_header none
 
 theorem x : True := by -- Change the name here for it to fail
   slop
@@ -66,12 +66,22 @@ theorem double_succ (n : Nat) : double (n + 1) = double n + 2 := by
   slop
 
 -- Unproved on purpose: not in test_a_sol.lean
+--#post-start
 /--
 warning: slop: no theorem w.slop_da16bff1 in .ai_slop_export/test_a.export
 ---
 warning: declaration uses `sorry`
 -/
 #guard_msgs in
+--#post-end
+--#pre-start
+/--
+warning: slop: no export, see slop_header
+---
+warning: declaration uses `sorry`
+-/
+#guard_msgs in
+--#pre-end
 theorem w : 2 + 2 = 4 := by
   slop
 
@@ -119,7 +129,7 @@ warning: declaration uses `sorry`
 --#post-end
 --#pre-start
 /--
-warning: slop: no theorem wrong_statement.slop_54cb9ba8 in .ai_slop_export/test_a.export
+warning: slop: no export, see slop_header
 ---
 warning: declaration uses `sorry`
 -/
@@ -139,7 +149,7 @@ warning: declaration uses `sorry`
 --#post-end
 --#pre-start
 /--
-warning: slop: no theorem uses_axiom.slop_9de61f8 in .ai_slop_export/test_a.export
+warning: slop: no export, see slop_header
 ---
 warning: declaration uses `sorry`
 -/
@@ -160,7 +170,7 @@ warning: declaration uses `sorry`
 --#post-end
 --#pre-start
 /--
-warning: slop: no theorem unchecked_proof.slop_9de61f8 in .ai_slop_export/test_a.export
+warning: slop: no export, see slop_header
 ---
 warning: declaration uses `sorry`
 -/

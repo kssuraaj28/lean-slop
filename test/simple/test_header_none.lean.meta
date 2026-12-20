@@ -1,0 +1,8 @@
+import slop
+
+-- Stays `none` in the post run, but an export arrives for it.
+--#post-start
+/-- error: slop_header: none, but .ai_slop_export/test_header_none.export exists -/
+#guard_msgs in
+--#post-end
+slop_header none

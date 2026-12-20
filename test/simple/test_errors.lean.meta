@@ -9,11 +9,11 @@ theorem before_header : True := by
 
 /-- error: slop_header: .ai_slop_export/test_errors.export not found -/
 #guard_msgs in
-slop_header
+slop_header "0"
 
 /-- error: slop_header: already set -/
 #guard_msgs in
-slop_header
+slop_header none
 
 /--
 warning: slop: no export, see slop_header
