@@ -3,6 +3,8 @@ import LeanExport.Parse
 import Std.Sync.Mutex
 open Lean Elab Tactic Meta
 
+-- TODO: these files are temporary. We don't know yet what we'll do with them.
+
 /-- Lists the name of every proof needed. -/
 def allNamesFile := ".slop.all_names"
 
