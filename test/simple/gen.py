@@ -1,3 +1,8 @@
+#!/usr/bin/env -S uv run --script
+# /// script
+# requires-python = ">=3.10"
+# dependencies = []
+# ///
 """gen.py pre|post: writes `x.lean` from every `x.lean.meta` in this folder, for that run.
 
 Lines between `--#pre-start` and `--#pre-end` only go into the pre run's files,

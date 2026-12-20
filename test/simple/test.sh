@@ -3,7 +3,7 @@ set -e
 cd "$(dirname "$0")"
 
 # The user's files before the AI has run.
-python3 gen.py pre
+./gen.py pre
 
 # slop needs an export to exist. Empty ones, for the 1st run.
 rm -rf .ai_slop_export
@@ -17,7 +17,7 @@ lake build test
 ./.ai_slop_lean/export.sh
 
 # The user's files after the AI has run, and the 2nd run.
-python3 gen.py post
+./gen.py post
 lake build test
 
 # Clean up. Only reached if everything passed.
