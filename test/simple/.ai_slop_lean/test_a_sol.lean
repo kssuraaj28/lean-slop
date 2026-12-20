@@ -1,4 +1,4 @@
-import test
+import test_a
 
 theorem x.slop_c2f4bb9a : True := by
   trivial

@@ -2,8 +2,10 @@
 set -e
 cd "$(dirname "$0")"
 
-# Compile the solution.
-lake -d .. env lean -o test_sol.olean test_sol.lean
+# Compile the solutions.
+lake -d .. env lean -o test_a_sol.olean test_a_sol.lean
+lake -d .. env lean -o test_b_sol.olean test_b_sol.lean
 
-# Export its proofs: slop_exporter <module>
-LEAN_PATH=. lake -d .. exe slop_exporter test_sol > ../test_sol.export
+# Export their proofs: slop_exporter <module>
+LEAN_PATH=. lake -d .. exe slop_exporter test_a_sol > ../.ai_slop_export/test_a.export
+LEAN_PATH=. lake -d .. exe slop_exporter test_b_sol > ../.ai_slop_export/test_b.export

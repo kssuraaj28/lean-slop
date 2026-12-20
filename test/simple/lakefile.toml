@@ -7,4 +7,5 @@ name = "lean-slop"
 path = "../.."
 
 [[lean_lib]]
-name = "test" # shortcut for roots = ["test"]; with srcDir, which defaults to ".", that's test.lean
+name = "test"
+roots = ["test_a", "test_b"] # with srcDir, which defaults to ".", that's test_a.lean and test_b.lean

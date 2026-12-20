@@ -1,37 +1,6 @@
 import Lean
 import LeanExport.Parse
-import Std.Sync.Mutex
 open Lean Elab Tactic Meta
-
--- TODO: these files are temporary. We don't know yet what we'll do with them.
-
-/-- Lists the name of every proof needed. -/
-def allNamesFile := ".slop.all_names"
-
-/-- Lists the theorems whose proofs are missing or broken. -/
-def missingFile := ".slop.missing"
-
-/-- Have the files been cleared in this run?
-TODO: `addImportedFn` might be another way to do this. -/
-initialize initialized : Std.Mutex Bool ← Std.Mutex.new false
-
-/-- Adds `line` to `file` in `folder`. -/
-def record (folder : System.FilePath) (file line : String) : IO Unit :=
-  initialized.atomically do
-    unless ← get do
-      -- Clearing
-      IO.FS.writeFile (folder / allNamesFile) ""
-      IO.FS.writeFile (folder / missingFile) ""
-      set true
-    let handle ← IO.FS.Handle.mk (folder / file) .append
-    handle.putStrLn line
-
-/-- `theorem name.{u} : statement`, as text. -/
-def theoremText (name : Name) (statement : Expr) : MetaM String := do
-  let us := (collectLevelParams {} statement).params.toList
-  let levels := if us.isEmpty then "" else s!".\{{", ".intercalate (us.map toString)}}"
-  let type ← withOptions (pp.fullNames.set · true) <| ppExpr statement
-  return s!"theorem {name}{levels} : {type}"
 
 /-- Helpers that `e` needs and we don't have. -/
 partial def findHelpers (exported : LeanExport.ExportedEnv) (e : Expr) (found : NameSet := {}) :
@@ -67,14 +36,14 @@ partial def renameConstants (f : Name → Name) (e : Expr) : Expr :=
     | _ => none
 
 /-- Proves `statement` with `solName` from the export, then closes the goal by applying it to `args`. -/
-def useSolution (folder : System.FilePath) (name solName : Name) (statement : Expr)
+def useSolution (root exportFile : System.FilePath) (name solName : Name) (statement : Expr)
     (args : Array Expr) : TacticM Unit := do
-  let handle ← IO.FS.Handle.mk (folder / "test_sol.export") .read
+  let handle ← IO.FS.Handle.mk (root / exportFile) .read
   let exported ← LeanExport.parseStream (.ofHandle handle)
   let some (.thmInfo sol) := exported.constMap[solName]?
-    | throwError "slop: no theorem {solName} in test_sol.export"
+    | throwError "slop: no theorem {solName} in {exportFile}"
   unless ← isDefEq sol.type statement do
-    throwError "slop: {solName} in test_sol.export proves{indentExpr sol.type}"
+    throwError "slop: {solName} in {exportFile} proves{indentExpr sol.type}"
   let helpers ← findHelpers exported sol.value
   -- New names must start with `name`. The underscore makes them internal.
   let newName (c : Name) : Name := if helpers.contains c then name ++ `_slop ++ c else c
@@ -122,15 +91,16 @@ elab "slop" : tactic => do
   let solName := name.str s!"slop_{hash}"
   -- The folder of the file using `slop`.
   let folder := (System.FilePath.mk (← getFileName)).parent.getD "."
-  -- Not in the editor.
-  let recording := !Elab.inServer.get (← getOptions)
-  if recording then record folder allNamesFile solName.toString
-  unless ← (folder / "test_sol.export").pathExists do
-    throwError "slop: test_sol.export not found"
+  -- The project root: for module `Foo.Bar`, one folder up.
+  let module ← getMainModule
+  let root := (List.range (module.components.length - 1)).foldl (fun f _ => f.parent.getD ".") folder
+  -- `Foo/Bar.lean` reads `<root>/.ai_slop_export/Foo/Bar.export`.
+  let exportFile := modToFilePath ".ai_slop_export" module "export"
+  unless ← (root / exportFile).pathExists do
+    throwError "slop: {exportFile} not found"
   try
-    useSolution folder name solName statement args
+    useSolution root exportFile name solName statement args
   catch e =>
-    if recording then record folder missingFile (← theoremText solName statement)
     -- Warn and act like `sorry`.
     logWarning e.toMessageData
     (← getMainGoal).admit (synthetic := false)
