@@ -44,3 +44,4 @@ To compile and run, use `lean -c` and `leanc`
 
 # Tricks
 #eval IO.currentDir
+#eval Lean.getMainModule
