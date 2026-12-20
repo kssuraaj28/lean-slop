@@ -1,0 +1,10 @@
+name = "ai"
+
+# The user's project, with what it imports.
+[[require]]
+name = "simple"
+path = ".."
+
+[[lean_lib]]
+name = "solutions"
+roots = ["test_a_sol", "test_b_sol"]
