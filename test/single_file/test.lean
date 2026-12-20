@@ -63,7 +63,7 @@ def double (n : Nat) : Nat := n + n
 theorem double_succ (n : Nat) : double (n + 1) = double n + 2 := by
   slop
 
--- Not in test_sol.lean
+-- Unproved on purpose: not in test_sol.lean
 theorem w : 2 + 2 = 4 := by
   slop
 
