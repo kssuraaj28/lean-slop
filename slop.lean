@@ -81,8 +81,10 @@ def useSolution (root exportFile : System.FilePath) (name solName : Name) (state
 TODO: learn how `registerEnvExtension` works. -/
 initialize headerSeen : EnvExtension Bool ← registerEnvExtension (pure false)
 
-/-- Must come before any `slop`, once per file. -/
+/-- Must come before any `slop`, once per file, outside any section or namespace. -/
 elab "slop_header" : command => do
+  if (← Command.getScopes).length > 1 then
+    throwError "slop_header: not allowed inside a section or namespace"
   if headerSeen.getState (← getEnv) then throwError "slop_header: already set"
   modifyEnv (headerSeen.setState · true)
 

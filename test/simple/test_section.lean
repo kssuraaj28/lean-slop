@@ -3,16 +3,19 @@ import slop
 -- No export for this file, on purpose.
 
 section
+/-- error: slop_header: not allowed inside a section or namespace -/
+#guard_msgs in
 slop_header
 end
 
--- Still set after the section.
-/-- error: slop_header: already set -/
+namespace N
+/-- error: slop_header: not allowed inside a section or namespace -/
 #guard_msgs in
 slop_header
+end N
 
--- Still set after the section: the error is about the export, not the header.
-/-- error: slop: .ai_slop_export/test_section.export not found -/
+-- Neither of them counted.
+/-- error: slop: slop_header not set -/
 #guard_msgs in
-theorem after_section : True := by
+theorem without_header : True := by
   slop
