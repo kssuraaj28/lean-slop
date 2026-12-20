@@ -123,6 +123,8 @@ elab "slop" : tactic => do
   -- Not in the editor.
   let recording := !Elab.inServer.get (← getOptions)
   if recording then record folder allNamesFile solName.toString
+  unless ← (folder / "test_sol.export").pathExists do
+    throwError "slop: test_sol.export not found"
   try
     useSolution folder name solName statement args
   catch e =>
