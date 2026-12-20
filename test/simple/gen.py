@@ -7,6 +7,8 @@
 
 Lines between `--#pre-start` and `--#pre-end` only go into the pre run's files,
 lines between `--#post-start` and `--#post-end` only into the post run's.
+
+TODO: port to Lean, so the tests need nothing but elan?
 """
 import sys
 from pathlib import Path
