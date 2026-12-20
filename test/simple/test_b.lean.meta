@@ -11,3 +11,11 @@ theorem append_nil_length (l : List Nat) : (l ++ []).length = l.length := by
 -- Needs a helper lemma
 theorem mul_zero_add (n m : Nat) : n * 0 + m = m := by
   slop
+
+-- One slop for several goals
+--#post-start
+-- No docstring: no messages at all, not even info.
+#guard_msgs in
+--#post-end
+theorem both_sides (n : Nat) : n + 0 = n ∧ 0 + n = n := by
+  constructor <;> slop

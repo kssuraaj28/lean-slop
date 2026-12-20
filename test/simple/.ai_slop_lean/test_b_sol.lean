@@ -16,3 +16,11 @@ theorem mul_zero_add.slop_a8eed393 : ∀ (n m : Nat), n * 0 + m = m := by
   intro n m
   rw [Nat.mul_zero]
   exact zero_add_b m
+
+theorem both_sides.slop_ddbe3ef6 : ∀ (n : Nat), n + 0 = n := by
+  intro n
+  rfl
+
+theorem both_sides.slop_f06e359 : ∀ (n : Nat), 0 + n = n := by
+  intro n
+  exact Nat.zero_add n
