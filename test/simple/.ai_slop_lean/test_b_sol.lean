@@ -1,4 +1,5 @@
 import test_b
+import lemmas
 
 theorem mul_example.slop_1d71e7e0 : 2 * 3 = 6 := by
   decide
@@ -24,3 +25,6 @@ theorem both_sides.slop_ddbe3ef6 : ∀ (n : Nat), n + 0 = n := by
 theorem both_sides.slop_f06e359 : ∀ (n : Nat), 0 + n = n := by
   intro n
   exact Nat.zero_add n
+
+theorem uses_shared_lemma.slop_9120b048 : ∀ (n : Nat), n + n = 2 * n :=
+  add_self_eq_two_mul

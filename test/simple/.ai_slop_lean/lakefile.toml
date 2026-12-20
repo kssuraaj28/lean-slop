@@ -7,4 +7,4 @@ path = ".."
 
 [[lean_lib]]
 name = "solutions"
-roots = ["test_a_sol", "test_b_sol"]
+roots = ["lemmas", "test_a_sol", "test_b_sol"]

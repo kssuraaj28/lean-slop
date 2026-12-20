@@ -19,3 +19,10 @@ theorem mul_zero_add (n m : Nat) : n * 0 + m = m := by
 --#post-end
 theorem both_sides (n : Nat) : n + 0 = n ∧ 0 + n = n := by
   constructor <;> slop
+
+-- The solution uses a lemma from another of the AI's files
+--#post-start
+#guard_msgs in
+--#post-end
+theorem uses_shared_lemma (n : Nat) : n + n = 2 * n := by
+  slop
