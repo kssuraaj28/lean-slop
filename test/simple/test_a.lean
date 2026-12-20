@@ -1,4 +1,5 @@
 import slop
+import guards
 
 slop_header
 
@@ -107,17 +108,52 @@ theorem own_inductive (n : Nat) : n + n ≠ 1 := by
 theorem own_structure : 2 + 1 = 3 := by
   slop
 
--- TODO: guard the next three. Their warnings differ in the 1st run, when the export is empty.
--- Fix: a new test directory with `pre` and `post` files. Solutions import `pre`; `post` has these and is built only after the export.
-
 -- The solution proves a different statement under the right name
+/--
+warning: slop: wrong_statement.slop_54cb9ba8 in .ai_slop_export/test_a.export proves
+  2 + 2 = 4
+---
+warning: declaration uses `sorry`
+-/
+#guard_post in
+/--
+warning: slop: no theorem wrong_statement.slop_54cb9ba8 in .ai_slop_export/test_a.export
+---
+warning: declaration uses `sorry`
+-/
+#guard_pre in
 theorem wrong_statement : 1 + 1 = 2 := by
   slop
 
 -- The solution uses an axiom it made up
+/--
+warning: slop: helper cheat is not a theorem, def or inductive type
+---
+warning: declaration uses `sorry`
+-/
+#guard_post in
+/--
+warning: slop: no theorem uses_axiom.slop_9de61f8 in .ai_slop_export/test_a.export
+---
+warning: declaration uses `sorry`
+-/
+#guard_pre in
 theorem uses_axiom : 0 = 1 := by
   slop
 
 -- The solution adds a wrong proof without the kernel checking it
+/--
+warning: slop: the proof of unchecked_proof.slop_9de61f8 is wrong, it proves
+  True
+---
+warning: declaration uses `sorry`
+-/
+#guard_post in
+/--
+warning: slop: no theorem unchecked_proof.slop_9de61f8 in .ai_slop_export/test_a.export
+---
+warning: declaration uses `sorry`
+-/
+#guard_pre in
 theorem unchecked_proof : 0 = 1 := by
   slop
