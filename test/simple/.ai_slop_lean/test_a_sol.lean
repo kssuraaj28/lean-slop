@@ -136,3 +136,11 @@ structure Point where
 
 theorem own_structure.slop_c0178a03 : 2 + 1 = 3 := by
   exact (Point.mk 2 1 rfl).sum
+
+theorem wrong_statement.slop_54cb9ba8 : 2 + 2 = 4 := by
+  rfl
+
+axiom cheat : 0 = 1
+
+theorem uses_axiom.slop_9de61f8 : 0 = 1 :=
+  cheat
