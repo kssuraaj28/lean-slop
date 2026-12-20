@@ -8,4 +8,4 @@ path = "../.."
 
 [[lean_lib]]
 name = "test"
-roots = ["test_a", "test_b"] # with srcDir, which defaults to ".", that's test_a.lean and test_b.lean
+roots = ["test_a", "test_b", "test_errors", "test_import_b"] # with srcDir, which defaults to ".", that's test_a.lean etc.

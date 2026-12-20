@@ -65,7 +65,13 @@ def double (n : Nat) : Nat := n + n
 theorem double_succ (n : Nat) : double (n + 1) = double n + 2 := by
   slop
 
--- Unproved on purpose: not in test_sol.lean
+-- Unproved on purpose: not in test_a_sol.lean
+/--
+warning: slop: no theorem w.slop_da16bff1 in .ai_slop_export/test_a.export
+---
+warning: declaration uses `sorry`
+-/
+#guard_msgs in
 theorem w : 2 + 2 = 4 := by
   slop
 
