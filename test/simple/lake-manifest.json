@@ -9,6 +9,6 @@
    "dir": "../..",
    "copy": false,
    "configFile": "lakefile.toml"}],
- "name": "single_file",
+ "name": "simple",
  "lakeDir": ".lake",
  "fixedToolchain": false}
