@@ -1,5 +1,7 @@
 import slop
 
+slop_header
+
 theorem x : True := by -- Change the name here for it to fail
   slop
 

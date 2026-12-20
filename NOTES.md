@@ -42,6 +42,11 @@ To compile and run, use `lean -c` and `leanc`
 - A collection of modules is a library (lean_lib)
 - A package is a collection of libraries and executables (described by one lakefile)
 
+# initialize
+- When you have an initialize in a module (a lean file) A, it's never run when leaning A. It's run when another module imports it
+    - Can you write arbitrary garbage which will not even be typechecked?
+- EnvExtension - What are these? TODO
+
 # Tricks
 #eval IO.currentDir
 #eval Lean.getMainModule

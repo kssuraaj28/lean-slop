@@ -1,5 +1,7 @@
 import slop
 
+slop_header
+
 theorem mul_example : 2 * 3 = 6 := by
   slop
 

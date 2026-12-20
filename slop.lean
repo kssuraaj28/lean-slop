@@ -77,8 +77,18 @@ def useSolution (root exportFile : System.FilePath) (name solName : Name) (state
     throwError "slop: the proof of {solName} is wrong, it proves{indentExpr proofType}"
   closeMainGoal `slop (mkAppN proof args)
 
+/-- Has this file's `slop_header` been seen? Not saved to the `.olean`, so importers don't see it.
+TODO: learn how `registerEnvExtension` works. -/
+initialize headerSeen : EnvExtension Bool ← registerEnvExtension (pure false)
+
+/-- Must come before any `slop`, once per file. -/
+elab "slop_header" : command => do
+  if headerSeen.getState (← getEnv) then throwError "slop_header: already set"
+  modifyEnv (headerSeen.setState · true)
+
 /-- Proves `x` with `x.slop_<hash of statement>` from the export. -/
 elab "slop" : tactic => do
+  unless headerSeen.getState (← getEnv) do throwError "slop: slop_header not set"
   let some name ← Term.getDeclName? | throwError "slop: not inside a declaration"
   let goal ← getMainTarget
   -- The goal, with its context in front: `∀ context, goal`.
