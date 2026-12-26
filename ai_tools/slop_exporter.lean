@@ -1,25 +1,29 @@
 import LeanExport.Basic
 open Lean LeanExport
 
-/-- `slop_exporter <module>`: exports everything defined in that module, but not what it imports.
-TODO: take several modules, for when the definitions are split over more than one file. -/
+/-- `slop_exporter <module>`, from a project's folder: exports everything defined in that module
+and in the project's other modules it imports, but nothing from other projects.
+I don't know how this works: it was written by AI. -/
 def main (args : List String) : IO Unit := do
   let [module] := args | throw (.userError "usage: slop_exporter <module>")
   let module := module.toName
-  -- Look for `.olean` files in LEAN_PATH and Lean's own library. `importModules` fails without this.
-  -- TODO: I don't really understand this.
-  -- Is the module looked for in the cwd? Are its dependencies looked for in LEAN_PATH?
-  -- We run this with LEAN_PATH=. What happens if we don't?
+  -- Look for the module and its imports in LEAN_PATH, which `lake exe` sets, and Lean's own library.
   initSearchPath (← findSysroot)
   -- Loads the module with its dependencies.
   let env ← importModules #[{ module }] {}
-  let (data, _) ← readModuleData (← findOLean module)
+  -- This project's own modules: their `.olean` files are in its build folder.
+  let build := ((← IO.currentDir) / ".lake" / "build" / "lib" / "lean").toString ++ "/"
+  unless (← findOLean module).toString.startsWith build do
+    throw (.userError s!"{module} is not built in {build}, only modules of this project can be exported")
+  let mut own : Array Name := #[]
+  for (m, data) in env.header.moduleNames.zip env.header.moduleData do
+    if (← findOLean m).toString.startsWith build then own := own ++ data.constNames
   M.run env do
     initState env
-    -- Pretend that the imports are already exported.
+    -- Pretend that everything else is already exported.
     let all : NameHashSet := env.constants.fold (fun s c _ => s.insert c) {}
-    modify fun s => { s with visitedConstants := data.constNames.foldl (·.erase ·) all }
+    modify fun s => { s with visitedConstants := own.foldl (·.erase ·) all }
     dumpMetadata
-    -- Dump every constant defined in the module.
-    for c in data.constNames do
+    -- Dump every constant defined in this project's modules.
+    for c in own do
       dumpConstant c
