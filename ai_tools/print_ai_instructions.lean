@@ -20,7 +20,7 @@ The first line says why the current proof, if any, was rejected.
 ## 2. Write the proofs
 
 Your proofs go in `.ai_slop_lean/`, a Lake project of its own that requires the user's project.
-Create it if it doesn't exist:
+Create it if it doesn't exist, with a copy of the user's `lean-toolchain` and this lakefile:
 
 ```toml
 # .ai_slop_lean/lakefile.toml
