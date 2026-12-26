@@ -1,0 +1,12 @@
+name = "ai"
+# Use the user's packages, so Mathlib isn't downloaded again.
+packagesDir = "../.lake/packages"
+
+# The user's project, with what it imports.
+[[require]]
+name = "mathlib_test"
+path = ".."
+
+[[lean_lib]]
+name = "solutions"
+roots = ["_AiSlop.uses_mathlib_sol", "_AiSlop.no_mathlib_sol"]

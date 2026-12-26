@@ -4,7 +4,7 @@ set -e
 cd "$(dirname "$0")"
 
 # Test setup: the 1st run's guards.
-./meta.py pre
+../meta.py pre
 rm -rf .ai_slop_export
 
 # What follows simulates the AI.
@@ -29,8 +29,8 @@ cp .ai_slop_lean/test_fake_export.json .ai_slop_export/test_header_hash.export
 
 # 4. Put the exports' hashes in the user's headers.
 # Test only: switches guard files.
-./meta.py clean
-./meta.py post
+../meta.py clean
+../meta.py post
 for file in test_a.lean test_b.lean sub/test_c.lean test_fake_export.lean; do
   hash=$(lake exe hash "$(lake exe slop_export_path $file)")
   perl -pi -e "s/^slop_header none\$/slop_header \"$hash\"/" $file
@@ -40,5 +40,5 @@ done
 lake build test
 
 # Clean up. Only reached if everything passed.
-./meta.py clean
+../meta.py clean
 rm -rf .ai_slop_export

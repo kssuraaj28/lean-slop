@@ -1,0 +1,16 @@
+import slop
+
+slop_header none
+
+-- The solution uses a Mathlib lemma that this file doesn't import
+--#post-start
+/--
+warning: slop: helper add_comm is not in the export
+needed: theorem comm.slop_ccdd8be4 : ∀ (a b : Nat), a + b = b + a
+---
+warning: declaration uses `sorry`
+-/
+#guard_msgs in
+--#post-end
+theorem comm (a b : Nat) : a + b = b + a := by
+  slop

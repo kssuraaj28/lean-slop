@@ -25,6 +25,8 @@ Create it if it doesn't exist, with a copy of the user's `lean-toolchain` and th
 ```toml
 # .ai_slop_lean/lakefile.toml
 name = "ai"
+# Use the user's packages, so Mathlib isn't downloaded again.
+packagesDir = "../.lake/packages"
 
 [[require]]
 name = "<the name in the user's lakefile>"

@@ -1,0 +1,11 @@
+import slop
+import Mathlib.Algebra.Group.Basic
+
+slop_header none
+
+-- The solution uses a Mathlib lemma that this file imports
+--#post-start
+#guard_msgs in
+--#post-end
+theorem cancel_right {G : Type} [Group G] (a b : G) : a * b * b⁻¹ = a := by
+  slop
