@@ -36,6 +36,9 @@ To compile and run, use `lean -c` and `leanc`
 - `leanchecker` can run olean files as well as json exports. Also, leanchecker will not run the initialize things like when you import the module
 - In `lake`, there are two ways to build dependencies: (1) `import` lines in lean files, and (2) `needs` lines in the lakefile
 - TODO learn how `targets` work in `lakefile.lean`
+- TODO I really don't know how initSearchPath works
+  + Is the module looked for in the cwd? Are its dependencies looked for in LEAN_PATH?
+  + We run this with LEAN_PATH=. What happens if we don't?
 
 # Modules, libraries and packages
 - A .lean file is a module
