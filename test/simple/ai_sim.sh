@@ -29,7 +29,10 @@ cp .ai_slop_lean/test_fake_export.json .ai_slop_export/test_header_hash.export
 # Test only: switches guard files.
 ./meta.py clean
 ./meta.py post
-lake exe slop_stamp test_a.lean test_b.lean test_fake_export.lean
+for file in test_a.lean test_b.lean test_fake_export.lean; do
+  hash=$(lake exe hash "$(lake exe slop_export_path $file)")
+  perl -pi -e "s/^slop_header none\$/slop_header \"$hash\"/" $file
+done
 
 # 5. Build again: slop checks every proof.
 lake build test
