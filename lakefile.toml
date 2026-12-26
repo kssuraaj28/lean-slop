@@ -17,3 +17,7 @@ srcDir = "ai_tools"
 [[lean_exe]]
 name = "hash"
 srcDir = "ai_tools"
+
+[[lean_exe]]
+name = "print_ai_instructions"
+srcDir = "ai_tools"
