@@ -3,7 +3,9 @@
 # requires-python = ">=3.10"
 # dependencies = []
 # ///
-"""gen.py pre|post: writes `x.lean` from every `x.lean.meta` in this folder, for that run.
+"""meta.py pre|post: writes `x.lean` from every `x.lean.meta` in this folder, for that run.
+Fails if an `x.lean` already exists.
+meta.py clean: deletes every `x.lean` that has an `x.lean.meta`.
 
 Lines between `--#pre-start` and `--#pre-end` only go into the pre run's files,
 lines between `--#post-start` and `--#post-end` only into the post run's.
@@ -31,6 +33,13 @@ def filter_meta(text: str, run: str, name: str) -> str:
     return "".join(out)
 
 [_, run] = sys.argv
-if run not in ("pre", "post"): raise SystemExit("usage: gen.py pre|post")
-for meta in Path(__file__).parent.glob("*.lean.meta"):
+if run not in ("pre", "post", "clean"): raise SystemExit("usage: meta.py pre|post|clean")
+metas = list(Path(__file__).parent.glob("*.lean.meta"))
+if run == "clean":
+    for meta in metas:
+        meta.with_suffix("").unlink(missing_ok=True)
+    sys.exit()
+for meta in metas:
+    if meta.with_suffix("").exists(): raise SystemExit(f"{meta.with_suffix('').name} exists, run meta.py clean")
+for meta in metas:
     meta.with_suffix("").write_text(filter_meta(meta.read_text(), run, meta.name))
