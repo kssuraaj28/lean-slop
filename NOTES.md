@@ -39,6 +39,7 @@ To compile and run, use `lean -c` and `leanc`
 - TODO I really don't know how initSearchPath works
   + Is the module looked for in the cwd? Are its dependencies looked for in LEAN_PATH?
   + We run this with LEAN_PATH=. What happens if we don't?
+- Why does the lean version have to be in a separate file?
 
 # Modules, libraries and packages
 - A .lean file is a module
