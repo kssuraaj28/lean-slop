@@ -11,7 +11,9 @@ name = "slop_exporter"
 srcDir = "ai_tools"
 
 [[lean_exe]]
-name = "slop_export_path" #slop_export_path.lean
+name = "slop_export_path"
+srcDir = "ai_tools"
 
 [[lean_exe]]
-name = "hash" #hash.lean
+name = "hash"
+srcDir = "ai_tools"
