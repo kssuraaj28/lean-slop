@@ -1,6 +1,8 @@
 name = "ai"
 # Use the user's packages, so Mathlib isn't downloaded again.
 packagesDir = "../.lake/packages"
+# So that `lake build` builds the solutions.
+defaultTargets = ["solutions"]
 
 # The user's project, with what it imports.
 [[require]]

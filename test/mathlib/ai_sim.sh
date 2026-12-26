@@ -13,7 +13,7 @@ rm -rf .ai_slop_export
 lake build test
 
 # 2. Write the proofs in .ai_slop_lean (here: already written), and build them.
-(cd .ai_slop_lean && lake build solutions)
+(cd .ai_slop_lean && lake build)
 
 # 3. Export the proofs: `.ai_slop_export/Foo.export` for the user's `Foo.lean`.
 mkdir -p .ai_slop_export

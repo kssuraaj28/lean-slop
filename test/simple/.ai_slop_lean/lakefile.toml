@@ -1,4 +1,6 @@
 name = "ai"
+# So that `lake build` builds the solutions.
+defaultTargets = ["solutions"]
 
 # The user's project, with what it imports.
 [[require]]
