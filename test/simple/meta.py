@@ -3,7 +3,7 @@
 # requires-python = ">=3.10"
 # dependencies = []
 # ///
-"""meta.py pre|post: writes `x.lean` from every `x.lean.meta` in this folder, for that run.
+"""meta.py pre|post: writes `x.lean` from every `x.lean.meta` in this folder and its subfolders, for that run.
 Fails if an `x.lean` already exists.
 meta.py clean: deletes every `x.lean` that has an `x.lean.meta`.
 
@@ -34,12 +34,14 @@ def filter_meta(text: str, run: str, name: str) -> str:
 
 [_, run] = sys.argv
 if run not in ("pre", "post", "clean"): raise SystemExit("usage: meta.py pre|post|clean")
-metas = list(Path(__file__).parent.glob("*.lean.meta"))
+here = Path(__file__).parent
+# Skips hidden folders, like .lake.
+metas = [m for m in here.rglob("*.lean.meta") if not any(p.startswith(".") for p in m.relative_to(here).parts)]
 if run == "clean":
     for meta in metas:
         meta.with_suffix("").unlink(missing_ok=True)
     sys.exit()
 for meta in metas:
-    if meta.with_suffix("").exists(): raise SystemExit(f"{meta.with_suffix('').name} exists, run meta.py clean")
+    if meta.with_suffix("").exists(): raise SystemExit(f"{meta.with_suffix('').relative_to(here)} exists, run meta.py clean")
 for meta in metas:
-    meta.with_suffix("").write_text(filter_meta(meta.read_text(), run, meta.name))
+    meta.with_suffix("").write_text(filter_meta(meta.read_text(), run, str(meta.relative_to(here))))

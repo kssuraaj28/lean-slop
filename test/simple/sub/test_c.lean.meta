@@ -1,0 +1,10 @@
+import slop
+
+slop_header none
+
+-- A file in a subfolder
+--#post-start
+#guard_msgs in
+--#post-end
+theorem in_subfolder (n : Nat) : n * 1 = n := by
+  slop

@@ -17,8 +17,10 @@ lake build test
 
 # 3. Export the proofs: `.ai_slop_export/Foo.export` for the user's `Foo.lean`.
 mkdir -p .ai_slop_export
-(cd .ai_slop_lean && lake exe slop_exporter test_a_sol) > .ai_slop_export/test_a.export
-(cd .ai_slop_lean && lake exe slop_exporter test_b_sol) > .ai_slop_export/test_b.export
+(cd .ai_slop_lean && lake exe slop_exporter _AiSlop.test_a_sol) > .ai_slop_export/test_a.export
+(cd .ai_slop_lean && lake exe slop_exporter _AiSlop.test_b_sol) > .ai_slop_export/test_b.export
+mkdir -p .ai_slop_export/sub
+(cd .ai_slop_lean && lake exe slop_exporter _AiSlop.sub.test_c_sol) > .ai_slop_export/sub/test_c.export
 # A cheating AI: an edited export whose proof is wrong.
 cp .ai_slop_lean/test_fake_export.json .ai_slop_export/test_fake_export.export
 # Any export will do: these tests only need one to exist.
@@ -29,7 +31,7 @@ cp .ai_slop_lean/test_fake_export.json .ai_slop_export/test_header_hash.export
 # Test only: switches guard files.
 ./meta.py clean
 ./meta.py post
-for file in test_a.lean test_b.lean test_fake_export.lean; do
+for file in test_a.lean test_b.lean sub/test_c.lean test_fake_export.lean; do
   hash=$(lake exe hash "$(lake exe slop_export_path $file)")
   perl -pi -e "s/^slop_header none\$/slop_header \"$hash\"/" $file
 done

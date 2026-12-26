@@ -1,5 +1,5 @@
 import test_b
-import lemmas
+import _AiSlop.lemmas
 
 theorem mul_example.slop_1d71e7e0 : 2 * 3 = 6 := by
   decide

@@ -32,10 +32,11 @@ path = ".."
 
 [[lean_lib]]
 name = "solutions"
-roots = ["Foo_sol"]
+roots = ["_AiSlop.Foo_sol"]
 ```
 
-Write one solution file per user file, for example `.ai_slop_lean/Foo_sol.lean` for `Foo.lean`.
+Write one solution file per user file, for example `.ai_slop_lean/_AiSlop/Foo_sol.lean` for `Foo.lean`,
+and `.ai_slop_lean/_AiSlop/Foo/Bar_sol.lean` for `Foo/Bar.lean`.
 It imports the user's file and proves the needed theorems:
 
 ```lean
@@ -51,6 +52,8 @@ Rules:
 - Use the name and the statement from the `needed:` line exactly.
 - Your own definitions and lemmas are fine, in the solution file or in other files
   of `.ai_slop_lean`. Add those files to `roots`.
+- Put all your files under `.ai_slop_lean/_AiSlop/`. A folder name that the user's
+  project also has at its top level makes modules impossible to find.
 - From other projects, only use what the user's file already imports.
   Adding an import the user's file lacks will not work.
 - No `sorry` and no axioms.
@@ -61,7 +64,7 @@ Rules:
 ```bash
 file=$(lake exe slop_export_path Foo.lean)
 mkdir -p "$(dirname "$file")"
-(cd .ai_slop_lean && lake exe slop_exporter Foo_sol) > "$file"
+(cd .ai_slop_lean && lake exe slop_exporter _AiSlop.Foo_sol) > "$file"
 ```
 
 `slop_exporter` exports the solution module and every file of `.ai_slop_lean` it imports.
