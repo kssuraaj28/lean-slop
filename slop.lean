@@ -36,9 +36,29 @@ partial def renameConstants (f : Name → Name) (e : Expr) : Expr :=
     | .proj type i e => some (.proj (f type) i (renameConstants f e))
     | _ => none
 
-/-- Proves `statement` with `solName` from the export, then closes the goal by applying it to `args`. -/
+/-- `e` without metadata, which doesn't change its meaning. -/
+partial def eraseMData (e : Expr) : Expr :=
+  e.replace fun | .mdata _ b => some (eraseMData b) | _ => none
+
+/-- Replaces `e`'s universe metavariables with new parameters `u_1`, `u_2`, ..., in order.
+Also returns the new parameters, and the metavariables they replace. -/
+def levelMVarsToParams (e : Expr) : Expr × List Name × List Level := Id.run do
+  let used := (collectLevelParams {} e).params
+  let mvars := (collectLevelMVars {} e).result
+  let mut names : Array Name := #[]
+  let mut i := 1
+  for _ in mvars do
+    while used.contains (.mkSimple s!"u_{i}") do i := i + 1
+    names := names.push (.mkSimple s!"u_{i}")
+    i := i + 1
+  let param (m : LMVarId) := (mvars.findIdx? (· == m)).map fun j => Level.param names[j]!
+  let e := e.replaceLevel fun | .mvar m => param m | _ => none
+  return (e, names.toList, mvars.toList.map .mvar)
+
+/-- Proves `statement` with `solName` from the export, then closes the goal by applying it to `args`.
+`params` are `statement`'s parameters that stand for the goal's universe `levels`. -/
 def useSolution (exportFile : System.FilePath) (exported : LeanExport.ExportedEnv) (name solName : Name)
-    (statement : Expr) (args : Array Expr) : TacticM Unit := do
+    (statement : Expr) (params : List Name) (levels : List Level) (args : Array Expr) : TacticM Unit := do
   let some (.thmInfo sol) := exported.constMap[solName]?
     | throwError "slop: no theorem {solName} in {exportFile}"
   unless ← isDefEq sol.type statement do
@@ -74,7 +94,8 @@ def useSolution (exportFile : System.FilePath) (exported : LeanExport.ExportedEn
   let proofType ← ofExceptKernelException <| Kernel.check (← getEnv) {} proof
   unless ← isDefEq proofType statement do
     throwError "slop: the proof of {solName} is wrong, it proves{indentExpr proofType}"
-  closeMainGoal `slop (mkAppN proof args)
+  -- Back from the parameters to the goal's universes.
+  closeMainGoal `slop (mkAppN (proof.instantiateLevelParams params levels) args)
 
 /-- `theorem name.{u} : statement`, as text. -/
 def theoremText (name : Name) (statement : Expr) : MetaM String := do
@@ -125,13 +146,15 @@ elab "slop" : tactic => do
   let context := (← getMainDecl).lctx.decls.toArray.filterMap id |>.filter (!·.isImplementationDetail)
   let statement ← withMainContext do
     instantiateMVars (← mkForallFVars (context.map (·.toExpr)) goal)
+  -- Metadata depends on the tactics before `slop`, and universe metavariables' names on the run.
+  let (statement, params, levels) := levelMVarsToParams (eraseMData statement)
   -- A `let` variable has a value already, so it isn't an argument.
   let args := context.filter (!·.isLet) |>.map (·.toExpr)
   let hash := String.ofList (Nat.toDigits 16 statement.hash.toNat)
   let solName := name.str s!"slop_{hash}"
   try
     let some (exportFile, exported) := read | throwError "slop: no export, see slop_header"
-    useSolution exportFile exported name solName statement args
+    useSolution exportFile exported name solName statement params levels args
   catch e =>
     -- Warn with the theorem that's needed, and act like `sorry`.
     logWarning m!"{e.toMessageData}\nneeded: {← theoremText solName statement}"

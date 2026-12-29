@@ -1,0 +1,47 @@
+/-
+Bug: the `slop_<hash>` name for the same goal differed between `lake build` and the editor.
+`variable {A}` leaves a universe metavariable in the statement, and its internal name `_uniq.N`,
+which is part of the hash, differs between runs. `needed:` also printed `Sort ?u.3`, which can't be copied.
+Metadata that tactics like `have` leave in the goal changed the hash too.
+Fix: before hashing, `slop` removes metadata and turns universe metavariables into parameters `u_1`, ...
+-/
+
+import slop
+
+slop_header none
+
+-- The goal has a universe metavariable: the `needed:` line must not depend on it
+section
+variable {A} (T : Prop) (a b : A) (h₁ : ∀ x : A, x = b → T) (h₂ : a = b)
+--#pre-start
+/--
+warning: slop: no export, see slop_header
+needed: theorem _example.slop_5c58c115.{u_1} : ∀ {A : Sort u_1} (T : Prop) (a b : A), (∀ (x : A), x = b → T) → a = b → T
+---
+warning: declaration uses `sorry`
+-/
+#guard_msgs in
+--#pre-end
+--#post-start
+#guard_msgs in
+--#post-end
+example : T := by slop
+
+-- The same goal after other tactics: the same theorem is needed
+--#pre-start
+/--
+warning: slop: no export, see slop_header
+needed: theorem _example.slop_5c58c115.{u_1} : ∀ {A : Sort u_1} (T : Prop) (a b : A), (∀ (x : A), x = b → T) → a = b → T
+---
+warning: declaration uses `sorry`
+-/
+#guard_msgs in
+--#pre-end
+--#post-start
+#guard_msgs in
+--#post-end
+example : T := by
+  have : True := trivial
+  clear this
+  slop
+end

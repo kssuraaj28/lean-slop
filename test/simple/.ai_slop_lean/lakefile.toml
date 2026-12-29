@@ -9,4 +9,4 @@ path = ".."
 
 [[lean_lib]]
 name = "solutions"
-roots = ["_AiSlop.lemmas", "_AiSlop.test_a_sol", "_AiSlop.test_b_sol", "_AiSlop.sub.test_c_sol"]
+roots = ["_AiSlop.lemmas", "_AiSlop.test_a_sol", "_AiSlop.test_b_sol", "_AiSlop.sub.test_c_sol", "_AiSlop.test_universe_sol"]
