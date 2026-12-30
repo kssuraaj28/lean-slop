@@ -1,4 +1,4 @@
-import slop
+import Slop
 import Mathlib.Algebra.Group.Basic
 
 slop_header none

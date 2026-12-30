@@ -1,7 +1,7 @@
 name = "simple"
 
-# Only says where to find lean-slop. `import slop` is what makes Lake build it first.
-# needs = ["@lean-slop/slop"] in the lean_lib would do that too, but it's redundant.
+# Only says where to find lean-slop. `import Slop` is what makes Lake build it first.
+# needs = ["@lean-slop/Slop"] in the lean_lib would do that too, but it's redundant.
 [[require]]
 name = "lean-slop"
 path = "../.."

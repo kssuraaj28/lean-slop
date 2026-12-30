@@ -1,4 +1,4 @@
-import slop_paths
+import Slop.Paths
 open Slop.Internal
 
 /-- `hash <file.export>`: prints the hash `slop_header` expects for that export. -/

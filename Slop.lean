@@ -1,6 +1,6 @@
 import Lean
 import LeanExport.Parse
-import slop_paths
+import Slop.Paths
 open Lean Elab Tactic Meta
 
 /-- Helpers that `e` needs and we don't have. -/

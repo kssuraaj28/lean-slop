@@ -1,4 +1,4 @@
-import slop_paths
+import Slop.Paths
 open Lean System Slop.Internal
 
 /-- `slop_export_path <file.lean>`, from the project root: prints where that file's export goes. -/

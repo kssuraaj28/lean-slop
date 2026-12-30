@@ -1,4 +1,4 @@
-import slop
+import Slop
 
 slop_header none
 

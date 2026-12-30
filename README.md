@@ -20,7 +20,7 @@ the `slop` tactic.
 2. Create a file like this:
 
 ```lean
-import slop
+import Slop
 
 slop_header none -- Header required to use slop
 
@@ -30,7 +30,7 @@ theorem double_eq (n : Nat) : double n = 2 * n := by
 
 3. Tell your agent to prove the theorem. Afterwards, your file will look like this:
 ```lean
-import slop
+import Slop
 
 slop_header "?????" --Replaced by the hash of the json proof file
 
@@ -48,7 +48,7 @@ theorem double_eq (n : Nat) : double n = 2 * n := by
 
 
 ## Files
-- `slop.lean`: Contains the slop tactic.
+- `Slop.lean`: Contains the slop tactic.
 - `ai_tools`: Contains useful tools for AI agents (getting instructions, exporting json, etc.)
 - `test`: Project tests
 
